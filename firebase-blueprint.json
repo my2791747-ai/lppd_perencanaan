@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna dan peran akses (admin atau user) untuk aplikasi SIP-IKK Dinas Kesehatan Kabupaten Serang.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID milik pengguna.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nama tampilan pengguna.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Alamat email Google terverifikasi (PII).",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL foto profil pengguna.",
+          "maxLength": 1000
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "user"],
+          "description": "Peran akses pengguna: admin atau user."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive"],
+          "description": "Status keaktifan akun pengguna."
+        },
+        "unitKerja": {
+          "type": "string",
+          "description": "Nama Puskesmas, RS, atau unit kerja di Dinas Kesehatan.",
+          "maxLength": 120
+        },
+        "jabatan": {
+          "type": "string",
+          "description": "Jabatan atau tugas pelaporan pengguna.",
+          "maxLength": 120
+        },
+        "inviteId": {
+          "type": "string",
+          "description": "ID undangan pra-registrasi (opsional, saat pembuatan akun pertama kali).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembuatan dokumen profil dari server."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp login terakhir dari server."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembaruan terakhir dari server."
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "createdAt", "lastLoginAt", "updatedAt"]
+    },
+    "UserInvite": {
+      "title": "UserInvite",
+      "description": "Pra-registrasi atau undangan pengguna berdasarkan hash SHA-256 email Google.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Alamat email Google yang didaftarkan (huruf kecil).",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "user"],
+          "description": "Peran awal yang ditetapkan admin untuk pengguna ini."
+        },
+        "unitKerja": {
+          "type": "string",
+          "description": "Nama unit kerja atau fasyankes.",
+          "maxLength": 120
+        },
+        "jabatan": {
+          "type": "string",
+          "description": "Jabatan pengguna.",
+          "maxLength": 120
+        },
+        "invitedByUid": {
+          "type": "string",
+          "description": "UID admin yang membuat undangan.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invitedByEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email admin yang membuat undangan.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembuatan undangan."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp pembaruan undangan."
+        }
+      },
+      "required": ["email", "role", "invitedByUid", "invitedByEmail", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Koleksi profil pengguna terautentikasi dengan peran admin/user (hanya dapat dibaca pemilik atau admin)."
+    },
+    "/userInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/UserInvite" },
+      "description": "Koleksi pra-registrasi email oleh admin untuk penetapan peran awal admin atau user."
+    }
+  }
+}

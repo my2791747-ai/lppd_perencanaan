@@ -1,0 +1,6 @@
+{
+  "name": "SIP-HIV 1.b.14 — Sistem Pelaporan Pelayanan HIV Dinas Kesehatan",
+  "description": "Aplikasi pengelolaan data dan pembuatan laporan resmi IKK 1.b.14 Pelayanan Kesehatan Orang Dengan Resiko Terinfeksi HIV sesuai format Dinas Kesehatan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

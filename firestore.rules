@@ -1,0 +1,190 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'my2791747@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+        )
+      );
+    }
+
+    // Validation Blueprint synchronized with firebase-blueprint.json (UserProfile)
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'status', 'createdAt', 'lastLoginAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'status', 'unitKerja', 'jabatan', 'inviteId', 'createdAt', 'lastLoginAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000))
+        && data.role is string
+        && data.role in ['admin', 'user']
+        && data.status is string
+        && data.status in ['active', 'inactive']
+        && (!('unitKerja' in data) || (data.unitKerja is string && data.unitKerja.size() <= 120))
+        && (!('jabatan' in data) || (data.jabatan is string && data.jabatan.size() <= 120))
+        && (!('inviteId' in data) || (data.inviteId is string && isValidId(data.inviteId)))
+        && data.createdAt is timestamp
+        && data.lastLoginAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint synchronized with firebase-blueprint.json (UserInvite)
+    function isValidUserInvite(data) {
+      return data.keys().hasAll(['email', 'role', 'invitedByUid', 'invitedByEmail', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'role', 'unitKerja', 'jabatan', 'invitedByUid', 'invitedByEmail', 'createdAt', 'updatedAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.role is string
+        && data.role in ['admin', 'user']
+        && (!('unitKerja' in data) || (data.unitKerja is string && data.unitKerja.size() <= 120))
+        && (!('jabatan' in data) || (data.jabatan is string && data.jabatan.size() <= 120))
+        && data.invitedByUid is string
+        && isValidId(data.invitedByUid)
+        && data.invitedByEmail is string
+        && data.invitedByEmail.size() >= 3
+        && data.invitedByEmail.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidInviteRole(data) {
+      return ('inviteId' in data)
+        && exists(/databases/$(database)/documents/userInvites/$(data.inviteId))
+        && get(/databases/$(database)/documents/userInvites/$(data.inviteId)).data.email == request.auth.token.email.lower()
+        && get(/databases/$(database)/documents/userInvites/$(data.inviteId)).data.role == data.role;
+    }
+
+    // User Profiles (PII isolated strictly to account owner or active Admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().lastLoginAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().status == 'active'
+        && (
+          (isBootstrappedAdmin() && incoming().role == 'admin') ||
+          incoming().role == 'user' ||
+          hasValidInviteRole(incoming())
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Admin managing any user profile, role, or active/inactive status
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'role', 'status', 'unitKerja', 'jabatan', 'lastLoginAt', 'updatedAt'])
+            && (incoming().lastLoginAt == existing().lastLoginAt || incoming().lastLoginAt == request.time)
+            && (
+              userId != request.auth.uid ||
+              isBootstrappedAdmin() ||
+              (incoming().role == 'admin' && incoming().status == 'active')
+            )
+          ) ||
+          // Action 2: Authenticated owner syncing their own Google profile & login timestamp
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'role', 'status', 'lastLoginAt', 'updatedAt'])
+            && incoming().lastLoginAt == request.time
+            && (
+              (existing().role in ['admin', 'user'] && incoming().role == existing().role) ||
+              (!(existing().role in ['admin', 'user']) && incoming().role == 'user')
+            )
+            && (
+              (('status' in existing()) && existing().status in ['active', 'inactive'] && incoming().status == existing().status) ||
+              (!('status' in existing()) && incoming().status == 'active')
+            )
+          )
+        );
+
+      allow delete: if isAdmin()
+        && isValidId(userId)
+        && userId != request.auth.uid;
+    }
+
+    // Pre-registered / Invited Users managed by Admin
+    match /userInvites/{inviteId} {
+      allow get: if isValidId(inviteId) && (
+        isAdmin() ||
+        (isVerifiedUser() && (resource == null || resource.data.email == request.auth.token.email.lower()))
+      );
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(inviteId)
+        && isValidUserInvite(incoming())
+        && incoming().invitedByUid == request.auth.uid
+        && incoming().invitedByEmail == request.auth.token.email.lower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(inviteId)
+        && isValidUserInvite(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'unitKerja', 'jabatan', 'updatedAt'])
+        && incoming().email == existing().email
+        && incoming().invitedByUid == existing().invitedByUid
+        && incoming().invitedByEmail == existing().invitedByEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(inviteId);
+    }
+  }
+}
