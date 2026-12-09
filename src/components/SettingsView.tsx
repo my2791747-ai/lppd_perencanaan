@@ -36,8 +36,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="rounded-lg border border-sky-200 bg-white p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 pb-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               Identitas Kop Surat &amp; Pejabat Penandatangan
@@ -62,7 +62,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded border border-slate-300 px-2.5 py-1 text-slate-700 hover:bg-slate-50"
+                className="rounded border border-slate-300 px-2.5 py-1 text-slate-700 hover:bg-sky-50"
               >
                 Batal
               </button>
@@ -71,7 +71,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1.5 rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset Default Kab. Serang
@@ -83,7 +83,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
           <div className="md:col-span-1 space-y-2">
             <div className="text-xs font-medium text-slate-700">Logo Daerah / Instansi</div>
-            <div className="flex h-32 items-center justify-center rounded border border-dashed border-slate-300 bg-slate-50 p-3">
+            <div className="flex h-32 items-center justify-center rounded border border-dashed border-slate-300 bg-sky-50 p-3">
               {header.customLogoDataUrl ? (
                 <img
                   src={header.customLogoDataUrl}
@@ -95,7 +95,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+              <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50">
                 <Upload className="h-3.5 w-3.5" />
                 Unggah Logo
                 <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
@@ -121,7 +121,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.pemerintahDaerah}
                 onChange={(e) => updateField('pemerintahDaerah', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
 
@@ -133,7 +133,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.namaDinas}
                 onChange={(e) => updateField('namaDinas', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
 
@@ -145,7 +145,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.kabupatenHeader}
                 onChange={(e) => updateField('kabupatenHeader', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
 
@@ -157,7 +157,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.alamatBaris1}
                 onChange={(e) => updateField('alamatBaris1', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
 
@@ -169,7 +169,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.alamatBaris2}
                 onChange={(e) => updateField('alamatBaris2', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
 
@@ -179,7 +179,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.email}
                 onChange={(e) => updateField('email', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
 
@@ -189,14 +189,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.kodeIkk}
                 onChange={(e) => updateField('kodeIkk', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
         </div>
 
         {/* Pejabat Penandatangan */}
-        <div className="border-t border-slate-200 pt-5">
+        <div className="border-t border-sky-200 pt-5">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700 mb-3">
             Blok Tanda Tangan Pejabat
           </h3>
@@ -207,7 +207,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.kotaSurat}
                 onChange={(e) => updateField('kotaSurat', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -216,7 +216,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.tanggalSurat}
                 onChange={(e) => updateField('tanggalSurat', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -225,7 +225,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.jabatanBaris1}
                 onChange={(e) => updateField('jabatanBaris1', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -234,7 +234,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.jabatanBaris2}
                 onChange={(e) => updateField('jabatanBaris2', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -243,7 +243,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.namaPejabat}
                 onChange={(e) => updateField('namaPejabat', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -254,7 +254,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.pangkatGolongan}
                 onChange={(e) => updateField('pangkatGolongan', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -263,7 +263,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={header.nip}
                 onChange={(e) => updateField('nip', e.target.value)}
-                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>

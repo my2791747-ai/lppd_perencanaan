@@ -302,7 +302,7 @@ export function UserManagementView({
   return (
     <div className="space-y-4">
       {/* Header Bar */}
-      <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="rounded-lg border border-sky-200 bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-base font-bold tracking-tight text-slate-900">
@@ -317,7 +317,7 @@ export function UserManagementView({
               type="button"
               onClick={() => void loadData()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50 whitespace-nowrap disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               Muat Ulang
@@ -325,7 +325,7 @@ export function UserManagementView({
             <button
               type="button"
               onClick={() => openNewInviteModal()}
-              className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 whitespace-nowrap"
             >
               <MailPlus className="h-3.5 w-3.5" />
               Tambah / Undang User
@@ -334,7 +334,7 @@ export function UserManagementView({
         </div>
 
         {/* Single-Elevation Stat Strip */}
-        <div className="mt-4 grid grid-cols-2 divide-y divide-slate-200 rounded border border-slate-200 bg-slate-50 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="mt-4 grid grid-cols-2 divide-y divide-sky-200 rounded border border-sky-200 bg-sky-50 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div className="px-4 py-2.5">
             <div className="text-[11px] font-medium text-slate-500">Total Akun Terdaftar</div>
             <div className="mt-0.5 font-mono-num text-lg font-bold text-slate-900">
@@ -343,7 +343,7 @@ export function UserManagementView({
           </div>
           <div className="px-4 py-2.5">
             <div className="text-[11px] font-medium text-slate-500">Administrator (Admin)</div>
-            <div className="mt-0.5 font-mono-num text-lg font-bold text-teal-800">
+            <div className="mt-0.5 font-mono-num text-lg font-bold text-sky-700">
               {stats.adminCount}
             </div>
           </div>
@@ -364,16 +364,16 @@ export function UserManagementView({
 
       {/* Role Permissions Reference Strip */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-teal-900">
-            <Shield className="h-4 w-4 text-teal-700" />
+        <div className="rounded-lg border border-sky-200 bg-white p-4">
+          <div className="flex items-center gap-2 text-xs font-bold text-sky-900">
+            <Shield className="h-4 w-4 text-sky-600" />
             <span>Hak Akses Admin</span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
             Mengelola seluruh 14 modul laporan IKK, pengaturan Kop &amp; Tanda Tangan, ekspor CSV/PDF, serta mengelola akun Admin dan User.
           </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
+        <div className="rounded-lg border border-sky-200 bg-white p-4">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
             <UserIcon className="h-4 w-4 text-slate-600" />
             <span>Hak Akses User (Operator)</span>
@@ -385,8 +385,8 @@ export function UserManagementView({
       </div>
 
       {/* Registered Users Table */}
-      <div className="rounded-lg border border-slate-200 bg-white">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-lg border border-sky-200 bg-white">
+        <div className="flex flex-col gap-3 border-b border-sky-200 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
             <input
@@ -394,7 +394,7 @@ export function UserManagementView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, email, unit kerja, jabatan..."
-              className="w-full rounded border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
+              className="w-full rounded border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -402,7 +402,7 @@ export function UserManagementView({
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
               aria-label="Filter Peran"
-              className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
+              className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-sky-500 focus:outline-none"
             >
               <option value="all">Semua Peran</option>
               <option value="admin">Admin</option>
@@ -412,7 +412,7 @@ export function UserManagementView({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               aria-label="Filter Status"
-              className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
+              className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-sky-500 focus:outline-none"
             >
               <option value="all">Semua Status</option>
               <option value="active">Aktif</option>
@@ -424,7 +424,7 @@ export function UserManagementView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+              <tr className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 <th className="px-4 py-2.5">Pengguna</th>
                 <th className="px-4 py-2.5">Unit Kerja &amp; Jabatan</th>
                 <th className="px-4 py-2.5">Peran</th>
@@ -433,29 +433,29 @@ export function UserManagementView({
                 <th className="px-4 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-sky-200">
               {loading && (
                 <>
                   {[1, 2, 3].map((row) => (
                     <tr key={row} className="animate-pulse">
                       <td className="px-4 py-3">
                         <div className="h-3.5 w-32 rounded bg-slate-200" />
-                        <div className="mt-1 h-2.5 w-44 rounded bg-slate-100" />
+                        <div className="mt-1 h-2.5 w-44 rounded bg-sky-100/60" />
                       </td>
                       <td className="px-4 py-3">
-                        <div className="h-3 w-28 rounded bg-slate-100" />
+                        <div className="h-3 w-28 rounded bg-sky-100/60" />
                       </td>
                       <td className="px-4 py-3">
-                        <div className="h-5 w-14 rounded bg-slate-100" />
+                        <div className="h-5 w-14 rounded bg-sky-100/60" />
                       </td>
                       <td className="px-4 py-3">
-                        <div className="h-5 w-14 rounded bg-slate-100" />
+                        <div className="h-5 w-14 rounded bg-sky-100/60" />
                       </td>
                       <td className="px-4 py-3">
-                        <div className="h-3 w-24 rounded bg-slate-100" />
+                        <div className="h-3 w-24 rounded bg-sky-100/60" />
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="ml-auto h-6 w-28 rounded bg-slate-100" />
+                        <div className="ml-auto h-6 w-28 rounded bg-sky-100/60" />
                       </td>
                     </tr>
                   ))}
@@ -478,7 +478,7 @@ export function UserManagementView({
                   const locked = isSelf || isRootAdmin;
 
                   return (
-                    <tr key={u.uid} className="hover:bg-slate-50/80">
+                    <tr key={u.uid} className="hover:bg-sky-50/80">
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2.5">
                           {u.photoURL ? (
@@ -486,10 +486,10 @@ export function UserManagementView({
                               src={u.photoURL}
                               alt=""
                               referrerPolicy="no-referrer"
-                              className="h-7 w-7 rounded border border-slate-200 object-cover shrink-0"
+                              className="h-7 w-7 rounded border border-sky-200 object-cover shrink-0"
                             />
                           ) : (
-                            <div className="flex h-7 w-7 items-center justify-center rounded border border-slate-200 bg-slate-100 text-[11px] font-bold text-slate-600 shrink-0">
+                            <div className="flex h-7 w-7 items-center justify-center rounded border border-sky-200 bg-sky-100/60 text-[11px] font-bold text-slate-600 shrink-0">
                               {u.displayName.charAt(0).toUpperCase()}
                             </div>
                           )}
@@ -497,7 +497,7 @@ export function UserManagementView({
                             <div className="flex items-center gap-1.5 font-semibold text-slate-900">
                               <span className="truncate">{u.displayName}</span>
                               {isSelf && (
-                                <span className="rounded border border-slate-300 bg-slate-100 px-1 py-0 text-[10px] font-medium text-slate-600">
+                                <span className="rounded border border-slate-300 bg-sky-100/60 px-1 py-0 text-[10px] font-medium text-slate-600">
                                   Anda
                                 </span>
                               )}
@@ -520,12 +520,12 @@ export function UserManagementView({
                         <span
                           className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-semibold ${
                             u.role === 'admin'
-                              ? 'border-teal-700 bg-teal-50 text-teal-900'
+                              ? 'border-sky-600 bg-sky-50 text-sky-900'
                               : 'border-slate-300 bg-white text-slate-700'
                           }`}
                         >
                           {u.role === 'admin' ? (
-                            <Shield className="h-3 w-3 text-teal-700" />
+                            <Shield className="h-3 w-3 text-sky-600" />
                           ) : (
                             <UserIcon className="h-3 w-3 text-slate-500" />
                           )}
@@ -552,7 +552,7 @@ export function UserManagementView({
                             type="button"
                             onClick={() => openEditModal(u)}
                             title="Edit Profil & Hak Akses"
-                            className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-sky-50 whitespace-nowrap"
                           >
                             <Edit2 className="h-3 w-3" />
                             Edit
@@ -568,7 +568,7 @@ export function UserManagementView({
                                     ? 'Ubah menjadi User'
                                     : 'Jadikan Admin'
                                 }
-                                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-sky-50 whitespace-nowrap"
                               >
                                 <Shield className="h-3 w-3" />
                                 {u.role === 'admin' ? 'Set User' : 'Set Admin'}
@@ -622,8 +622,8 @@ export function UserManagementView({
       </div>
 
       {/* Pre-registered Invites Table */}
-      <div className="rounded-lg border border-slate-200 bg-white">
-        <div className="flex flex-col gap-2 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-lg border border-sky-200 bg-white">
+        <div className="flex flex-col gap-2 border-b border-sky-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xs font-bold text-slate-900">
               Daftar Pra-Registrasi / Undangan Email
@@ -635,7 +635,7 @@ export function UserManagementView({
           <button
             type="button"
             onClick={() => openNewInviteModal()}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 self-start sm:self-auto whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-sky-50 self-start sm:self-auto whitespace-nowrap"
           >
             <MailPlus className="h-3.5 w-3.5" />
             Daftarkan Email Baru
@@ -645,7 +645,7 @@ export function UserManagementView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+              <tr className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 <th className="px-4 py-2">Alamat Email Google</th>
                 <th className="px-4 py-2">Peran Awal</th>
                 <th className="px-4 py-2">Unit Kerja / Jabatan</th>
@@ -653,7 +653,7 @@ export function UserManagementView({
                 <th className="px-4 py-2 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-sky-200">
               {pendingInvites.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
@@ -662,7 +662,7 @@ export function UserManagementView({
                 </tr>
               ) : (
                 pendingInvites.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-slate-50/80">
+                  <tr key={inv.id} className="hover:bg-sky-50/80">
                     <td className="px-4 py-2.5 font-medium text-slate-900">
                       {inv.email}
                     </td>
@@ -670,7 +670,7 @@ export function UserManagementView({
                       <span
                         className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-semibold ${
                           inv.role === 'admin'
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
                             : 'border-slate-300 bg-white text-slate-700'
                         }`}
                       >
@@ -689,7 +689,7 @@ export function UserManagementView({
                         <button
                           type="button"
                           onClick={() => openNewInviteModal(inv)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-sky-50"
                         >
                           <Edit2 className="h-3 w-3" />
                           Ubah
@@ -715,15 +715,15 @@ export function UserManagementView({
       {/* EDIT USER MODAL */}
       {editingUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <div className="w-full max-w-md rounded-lg border border-sky-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
               <h3 className="text-sm font-bold text-slate-900">
                 Edit Pengguna
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded p-1 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -738,7 +738,7 @@ export function UserManagementView({
                   type="text"
                   value={editingUser.email}
                   disabled
-                  className="w-full rounded border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-600"
+                  className="w-full rounded border border-sky-200 bg-sky-100/60 px-3 py-1.5 text-xs text-slate-600"
                 />
               </div>
 
@@ -752,7 +752,7 @@ export function UserManagementView({
                   maxLength={120}
                   value={editDisplayName}
                   onChange={(e) => setEditDisplayName(e.target.value)}
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
@@ -768,7 +768,7 @@ export function UserManagementView({
                       editingUser.uid === currentUser.uid ||
                       editingUser.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL
                     }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none disabled:bg-sky-100/60 disabled:text-slate-500"
                   >
                     <option value="user">User (Operator)</option>
                     <option value="admin">Admin</option>
@@ -786,7 +786,7 @@ export function UserManagementView({
                       editingUser.uid === currentUser.uid ||
                       editingUser.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL
                     }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none disabled:bg-sky-100/60 disabled:text-slate-500"
                   >
                     <option value="active">Aktif</option>
                     <option value="inactive">Nonaktif</option>
@@ -804,7 +804,7 @@ export function UserManagementView({
                   value={editUnitKerja}
                   onChange={(e) => setEditUnitKerja(e.target.value)}
                   placeholder="Contoh: Puskesmas Ciruas / Bidang P2P Dinkes"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
@@ -818,7 +818,7 @@ export function UserManagementView({
                   value={editJabatan}
                   onChange={(e) => setEditJabatan(e.target.value)}
                   placeholder="Contoh: Pengelola Program IKK"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
@@ -828,18 +828,18 @@ export function UserManagementView({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
                 >
                   <Check className="h-3.5 w-3.5" />
                   {savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}
@@ -853,15 +853,15 @@ export function UserManagementView({
       {/* INVITE / PRE-REGISTER USER MODAL */}
       {inviteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <div className="w-full max-w-md rounded-lg border border-sky-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
               <h3 className="text-sm font-bold text-slate-900">
                 Tambah / Pra-Registrasi User
               </h3>
               <button
                 type="button"
                 onClick={() => setInviteModalOpen(false)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded p-1 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -879,7 +879,7 @@ export function UserManagementView({
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="nama.petugas@gmail.com"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
@@ -890,7 +890,7 @@ export function UserManagementView({
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as UserRole)}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
                 >
                   <option value="user">User (Operator Pelaporan IKK)</option>
                   <option value="admin">Admin (Pengelola Penuh &amp; Manajemen User)</option>
@@ -907,7 +907,7 @@ export function UserManagementView({
                   value={inviteUnitKerja}
                   onChange={(e) => setInviteUnitKerja(e.target.value)}
                   placeholder="Contoh: Puskesmas Anyer"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
@@ -921,7 +921,7 @@ export function UserManagementView({
                   value={inviteJabatan}
                   onChange={(e) => setInviteJabatan(e.target.value)}
                   placeholder="Contoh: Admin Data Puskesmas"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
                 />
               </div>
 
@@ -931,18 +931,18 @@ export function UserManagementView({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
                 <button
                   type="button"
                   onClick={() => setInviteModalOpen(false)}
-                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingInvite}
-                  className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
                 >
                   <Check className="h-3.5 w-3.5" />
                   {savingInvite ? 'Menyimpan...' : 'Simpan Undangan'}
@@ -956,8 +956,8 @@ export function UserManagementView({
       {/* DELETE CONFIRMATION MODAL */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white shadow-xl">
-            <div className="border-b border-slate-200 px-5 py-3.5">
+          <div className="w-full max-w-sm rounded-lg border border-sky-200 bg-white shadow-xl">
+            <div className="border-b border-sky-200 px-5 py-3.5">
               <h3 className="text-sm font-bold text-slate-900">
                 {deleteTarget.kind === 'user'
                   ? 'Hapus Profil Pengguna?'
@@ -984,11 +984,11 @@ export function UserManagementView({
                 </>
               )}
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">
+            <div className="flex justify-end gap-2 border-t border-sky-100 px-5 py-3">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
               >
                 Batal
               </button>

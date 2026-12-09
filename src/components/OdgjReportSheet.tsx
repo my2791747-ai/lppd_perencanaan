@@ -338,7 +338,7 @@ export const OdgjReportSheet: React.FC<OdgjReportSheetProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAllPatients((v) => !v)}
-                className="rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-teal-800 hover:bg-teal-50"
+                className="rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-sky-700 hover:bg-sky-50"
               >
                 {showAllPatients ? 'Mode Halaman (100/hal)' : 'Tampilkan Semua Baris'}
               </button>

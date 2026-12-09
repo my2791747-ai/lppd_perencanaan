@@ -29,7 +29,7 @@ export const BalitaSummaryView: React.FC<BalitaSummaryViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
+      <div className="grid grid-cols-2 divide-y divide-sky-200 rounded-lg border border-sky-200 bg-white lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
         <div className="p-5">
           <div className="text-xs font-medium text-slate-500">Balita Dilayani ({tahun})</div>
           <div className="mt-1.5 text-2xl font-bold text-slate-900 font-mono-num">
@@ -72,8 +72,8 @@ export const BalitaSummaryView: React.FC<BalitaSummaryViewProps> = ({
         </div>
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+      <div className="rounded-lg border border-sky-200 bg-white">
+        <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
               Distribusi Pelayanan Kesehatan Balita per Kecamatan
@@ -89,7 +89,7 @@ export const BalitaSummaryView: React.FC<BalitaSummaryViewProps> = ({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+            <thead className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="px-4 py-2.5 w-14 text-center">No</th>
                 <th className="px-4 py-2.5">Kecamatan</th>
@@ -106,7 +106,7 @@ export const BalitaSummaryView: React.FC<BalitaSummaryViewProps> = ({
               {sortedKecamatan.map((g) => {
                 const barWidth = Math.round((g.totalDilayani / maxTotal) * 100);
                 return (
-                  <tr key={g.kecamatanNo} className="hover:bg-slate-50/70">
+                  <tr key={g.kecamatanNo} className="hover:bg-sky-50/70">
                     <td className="px-4 py-2.5 text-center font-mono-num text-slate-500">
                       {g.kecamatanNo}
                     </td>
@@ -121,8 +121,8 @@ export const BalitaSummaryView: React.FC<BalitaSummaryViewProps> = ({
                       {formatAngkaDashboard(g.totalDilayani36_59)}
                     </td>
                     <td className="px-4 py-2.5">
-                      <div className="h-2 w-full overflow-hidden rounded-sm bg-slate-100">
-                        <div className="h-full bg-teal-700" style={{ width: `${barWidth}%` }} />
+                      <div className="h-2 w-full overflow-hidden rounded-sm bg-sky-100/60">
+                        <div className="h-full bg-sky-600" style={{ width: `${barWidth}%` }} />
                       </div>
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono-num font-semibold text-slate-900">

@@ -101,7 +101,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border border-sky-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -110,16 +110,16 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari kecamatan atau fasyankes..."
-              className="w-full rounded border border-slate-300 py-1.5 pl-9 pr-3 text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full rounded border border-slate-300 py-1.5 pl-9 pr-3 text-sm focus:border-sky-500 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center border border-slate-200 rounded divide-x divide-slate-200 text-xs">
+          <div className="flex items-center border border-sky-200 rounded divide-x divide-sky-200 text-xs">
             <button
               type="button"
               onClick={() => setPdpFilter('all')}
               className={`px-3 py-1.5 font-medium ${
-                pdpFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
+                pdpFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-sky-50'
               }`}
             >
               Semua ({records.length})
@@ -128,7 +128,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
               type="button"
               onClick={() => setPdpFilter('pdp')}
               className={`px-3 py-1.5 font-medium ${
-                pdpFilter === 'pdp' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
+                pdpFilter === 'pdp' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-sky-50'
               }`}
             >
               KT + PDP ({stats.fasyankesPDP})
@@ -137,7 +137,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
               type="button"
               onClick={() => setPdpFilter('belum-pdp')}
               className={`px-3 py-1.5 font-medium ${
-                pdpFilter === 'belum-pdp' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
+                pdpFilter === 'belum-pdp' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-sky-50'
               }`}
             >
               Belum PDP ({stats.fasyankesBelumPDP})
@@ -149,12 +149,12 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
           <button
             type="button"
             onClick={onExportJson}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
           >
             <Download className="h-3.5 w-3.5" />
             Backup JSON
           </button>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50">
             <Upload className="h-3.5 w-3.5" />
             Impor JSON
             <input type="file" accept=".json" onChange={handleFileUpload} className="hidden" />
@@ -162,7 +162,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
           <button
             type="button"
             onClick={handleOpenAdd}
-            className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
+            className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700"
           >
             <Plus className="h-3.5 w-3.5" />
             Tambah Fasyankes
@@ -177,10 +177,10 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
       )}
 
       {/* High-density table */}
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-lg border border-sky-200 bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+            <thead className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="px-3 py-2.5 w-14 text-center">No</th>
                 <th className="px-3 py-2.5">Kecamatan</th>
@@ -204,7 +204,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
                         <button
                           type="button"
                           onClick={handleOpenAdd}
-                          className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
+                          className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           Tambah Data Pertama
@@ -219,7 +219,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
                 filteredRecords.map((rec) => {
                   const pct = rec.jumlahResiko > 0 ? Math.min(100, (rec.jumlahTerlayani / rec.jumlahResiko) * 100) : 0;
                   return (
-                    <tr key={rec.id} className="hover:bg-slate-50/80">
+                    <tr key={rec.id} className="hover:bg-sky-50/80">
                       <td className="px-3 py-2.5 text-center font-mono-num text-slate-500">
                         {rec.kecamatanNo}
                       </td>
@@ -276,7 +276,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(rec)}
-                              className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-teal-700"
+                              className="rounded p-1 text-slate-500 hover:bg-sky-100/60 hover:text-sky-600"
                               title="Edit"
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -298,7 +298,7 @@ export const DataManagerView: React.FC<DataManagerViewProps> = ({
               )}
             </tbody>
             {filteredRecords.length > 0 && (
-              <tfoot className="border-t border-slate-300 bg-slate-50 font-semibold text-slate-900">
+              <tfoot className="border-t border-slate-300 bg-sky-50 font-semibold text-slate-900">
                 <tr>
                   <td colSpan={3} className="px-3 py-2.5 text-right">
                     Total ({filteredRecords.length} Fasyankes ditampilkan)

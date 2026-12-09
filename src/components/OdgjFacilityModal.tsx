@@ -121,8 +121,8 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-sky-200 bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-sky-200 px-6 py-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {editingRecord
@@ -136,7 +136,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded p-1.5 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
             aria-label="Tutup modal"
           >
             <X className="h-4 w-4" />
@@ -158,7 +158,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                 min={1}
                 value={kecamatanNo}
                 onChange={(e) => setKecamatanNo(Number(e.target.value))}
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
@@ -169,7 +169,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                 value={kecamatan}
                 onChange={(e) => handleKecamatanSelect(e.target.value)}
                 placeholder="Contoh: Kragilan"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
               <datalist id="odgj-kecamatan-datalist">
                 {existingKecamatanList.map((k) => (
@@ -184,12 +184,12 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                 value={fasyankes}
                 onChange={(e) => setFasyankes(e.target.value)}
                 placeholder="Contoh: Kragilan atau Pematang"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="rounded border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div className="rounded border border-sky-200 bg-sky-50 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                 Pelayanan Kesehatan Sesuai Standar (Format 1)
@@ -199,7 +199,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                   type="checkbox"
                   checked={syncAllServices}
                   onChange={(e) => setSyncAllServices(e.target.checked)}
-                  className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                  className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                 />
                 Samakan seluruh 4 komponen pelayanan standar
               </label>
@@ -216,7 +216,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                     min={0}
                     value={jumlahFasyankes}
                     onChange={(e) => handleUniformChange(Number(e.target.value))}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num font-semibold focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num font-semibold focus:border-sky-500 focus:outline-none"
                   />
                 </div>
                 <div className="flex items-end pb-1 text-[11px] text-slate-500">
@@ -236,7 +236,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                     onChange={(e) =>
                       setPemeriksaanKesehatanJiwa(Math.max(0, Number(e.target.value)))
                     }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -246,7 +246,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                     min={0}
                     value={tataLaksana}
                     onChange={(e) => setTataLaksana(Math.max(0, Number(e.target.value)))}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -256,7 +256,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                     min={0}
                     value={edukasi}
                     onChange={(e) => setEdukasi(Math.max(0, Number(e.target.value)))}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -270,7 +270,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                     onChange={(e) =>
                       setPelayananBerkelanjutan(Math.max(0, Number(e.target.value)))
                     }
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -282,7 +282,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                     min={0}
                     value={jumlahFasyankes}
                     onChange={(e) => setJumlahFasyankes(Math.max(0, Number(e.target.value)))}
-                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num font-semibold focus:border-teal-600 focus:outline-none"
+                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num font-semibold focus:border-sky-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -299,7 +299,7 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                 min={0}
                 value={proyeksi}
                 onChange={(e) => setProyeksi(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -311,22 +311,22 @@ export const OdgjFacilityModal: React.FC<OdgjFacilityModalProps> = ({
                 value={ket}
                 onChange={(e) => setKet(e.target.value)}
                 placeholder="Kosongkan jika tidak ada"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-sky-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-sky-50"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded bg-teal-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+              className="rounded bg-sky-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-sky-700"
             >
               {editingRecord ? 'Simpan Perubahan' : 'Tambahkan Fasyankes'}
             </button>

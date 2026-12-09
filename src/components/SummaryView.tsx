@@ -24,7 +24,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({ records, tahun, kabupa
   return (
     <div className="space-y-6">
       {/* Top KPI Strip (single elevation, clean 1px border, no nested card sandwiches) */}
-      <div className="grid grid-cols-2 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
+      <div className="grid grid-cols-2 divide-y divide-sky-200 rounded-lg border border-sky-200 bg-white lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
         <div className="p-5">
           <div className="text-xs font-medium text-slate-500">Total Sasaran Beresiko HIV ({tahun})</div>
           <div className="mt-1.5 text-2xl font-bold text-slate-900 font-mono-num">
@@ -65,8 +65,8 @@ export const SummaryView: React.FC<SummaryViewProps> = ({ records, tahun, kabupa
       </div>
 
       {/* Kecamatan Breakdown Table */}
-      <div className="rounded-lg border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+      <div className="rounded-lg border border-sky-200 bg-white">
+        <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
               Distribusi Capaian per Kecamatan
@@ -82,7 +82,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({ records, tahun, kabupa
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+            <thead className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="px-4 py-2.5 w-14 text-center">No</th>
                 <th className="px-4 py-2.5">Kecamatan</th>
@@ -97,7 +97,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({ records, tahun, kabupa
               {sortedGroupsByVolume.map((g) => {
                 const barWidth = Math.round((g.totalTerlayani / maxKecTotal) * 100);
                 return (
-                  <tr key={`${g.kecamatanNo}-${g.kecamatan}`} className="hover:bg-slate-50/70">
+                  <tr key={`${g.kecamatanNo}-${g.kecamatan}`} className="hover:bg-sky-50/70">
                     <td className="px-4 py-2.5 text-center font-mono-num text-slate-500">
                       {g.kecamatanNo}
                     </td>
@@ -106,9 +106,9 @@ export const SummaryView: React.FC<SummaryViewProps> = ({ records, tahun, kabupa
                       {g.facilities.length}
                     </td>
                     <td className="px-4 py-2.5">
-                      <div className="h-2 w-full overflow-hidden rounded-sm bg-slate-100">
+                      <div className="h-2 w-full overflow-hidden rounded-sm bg-sky-100/60">
                         <div
-                          className="h-full bg-teal-700"
+                          className="h-full bg-sky-600"
                           style={{ width: `${barWidth}%` }}
                         />
                       </div>

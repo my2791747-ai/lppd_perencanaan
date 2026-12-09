@@ -152,8 +152,8 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-sky-200 bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-sky-200 px-6 py-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {editingRecord ? 'Edit Data Fasyankes' : 'Tambah Data Fasyankes Baru'}
@@ -165,7 +165,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded p-1.5 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
             aria-label="Tutup modal"
           >
             <X className="h-4 w-4" />
@@ -187,7 +187,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 min={1}
                 value={kecamatanNo}
                 onChange={(e) => setKecamatanNo(Number(e.target.value))}
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
@@ -198,7 +198,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 value={kecamatan}
                 onChange={(e) => handleKecamatanSelect(e.target.value)}
                 placeholder="Contoh: Ciruas"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
               <datalist id="kecamatan-datalist">
                 {existingKecamatanList.map((k) => (
@@ -215,12 +215,12 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 value={fasyankes}
                 onChange={(e) => setFasyankes(e.target.value)}
                 placeholder="Contoh: Ciruas atau RS Hermina Ciruas"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="rounded border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div className="rounded border border-sky-200 bg-sky-50 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                 Capaian Pelayanan &amp; Sasaran
@@ -230,7 +230,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                   type="checkbox"
                   checked={syncNumbers}
                   onChange={(e) => setSyncNumbers(e.target.checked)}
-                  className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                  className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                 />
                 Samakan nilai Edukasi, Skrining, Terlayani &amp; Sasaran (100%)
               </label>
@@ -244,7 +244,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                   min={0}
                   value={edukasi}
                   onChange={(e) => handleEdukasiChange(Number(e.target.value))}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -255,7 +255,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                   value={skrining}
                   disabled={syncNumbers}
                   onChange={(e) => setSkrining(Math.max(0, Number(e.target.value)))}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-500 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-sky-100/60 disabled:text-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -266,7 +266,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                   value={jumlahTerlayani}
                   disabled={syncNumbers}
                   onChange={(e) => setJumlahTerlayani(Math.max(0, Number(e.target.value)))}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-500 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-sky-100/60 disabled:text-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -277,7 +277,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                   value={jumlahResiko}
                   disabled={syncNumbers}
                   onChange={(e) => setJumlahResiko(Math.max(0, Number(e.target.value)))}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-500 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-sky-100/60 disabled:text-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -288,7 +288,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
               <label className="block text-xs font-medium text-slate-700 mb-2">
                 Kelompok Resiko (Format 4)
               </label>
-              <div className="grid grid-cols-2 gap-1.5 rounded border border-slate-200 p-3">
+              <div className="grid grid-cols-2 gap-1.5 rounded border border-sky-200 p-3">
                 {ALL_RISK_GROUPS.map((group) => (
                   <label
                     key={group}
@@ -298,7 +298,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                       type="checkbox"
                       checked={kelompokResiko.includes(group)}
                       onChange={() => toggleRiskGroup(group)}
-                      className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                      className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                     />
                     {group}
                   </label>
@@ -314,7 +314,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 <select
                   value={statusPelayanan}
                   onChange={(e) => setStatusPelayanan(e.target.value as ServiceStatus)}
-                  className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
                 >
                   <option value="Sudah Terlayani">Sudah Terlayani</option>
                   <option value="Sebagian Terlayani">Sebagian Terlayani</option>
@@ -326,13 +326,13 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Jenis Pelayanan
                 </label>
-                <div className="space-y-1.5 rounded border border-slate-200 p-2.5">
+                <div className="space-y-1.5 rounded border border-sky-200 p-2.5">
                   <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={layananKT}
                       onChange={(e) => setLayananKT(e.target.checked)}
-                      className="rounded border-slate-300 text-teal-700"
+                      className="rounded border-slate-300 text-sky-600"
                     />
                     1. Konseling &amp; Testing (KT)
                   </label>
@@ -341,7 +341,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                       type="checkbox"
                       checked={layananPDP}
                       onChange={(e) => handleTogglePDP(e.target.checked)}
-                      className="rounded border-slate-300 text-teal-700"
+                      className="rounded border-slate-300 text-sky-600"
                     />
                     2. Perawatan, Dukungan, dan Pengobatan (PDP)
                   </label>
@@ -360,7 +360,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 value={ketFormat1}
                 onChange={(e) => setKetFormat1(e.target.value)}
                 placeholder="Kosongkan jika tidak ada"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -372,22 +372,22 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 value={ketFormat4}
                 onChange={(e) => setKetFormat4(e.target.value)}
                 placeholder="Contoh: Belum PDP"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-sky-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-sky-50"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded bg-teal-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+              className="rounded bg-sky-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-sky-700"
             >
               {editingRecord ? 'Simpan Perubahan' : 'Tambahkan Fasyankes'}
             </button>

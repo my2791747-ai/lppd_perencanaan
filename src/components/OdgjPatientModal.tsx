@@ -83,8 +83,8 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div className="w-full max-w-lg rounded-lg border border-sky-200 bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-sky-200 px-6 py-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {editingPatient
@@ -98,7 +98,7 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded p-1.5 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
             aria-label="Tutup modal"
           >
             <X className="h-4 w-4" />
@@ -120,7 +120,7 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
                 min={1}
                 value={nomor}
                 onChange={(e) => setNomor(Number(e.target.value))}
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-3">
@@ -130,7 +130,7 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
                 placeholder="Nama lengkap pasien"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
@@ -145,7 +145,7 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
                 value={fasyankes}
                 onChange={(e) => setFasyankes(e.target.value)}
                 placeholder="Contoh: Cinangka"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div>
@@ -155,7 +155,7 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
                 value={kecamatan}
                 onChange={(e) => setKecamatan(e.target.value)}
                 placeholder="Contoh: Cinangka"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
@@ -167,7 +167,7 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
             <select
               value={statusTerlayani}
               onChange={(e) => setStatusTerlayani(e.target.value)}
-              className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
             >
               <option value="Terlayani">Terlayani</option>
               <option value="Belum terlayani">Belum terlayani</option>
@@ -182,7 +182,7 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
               rows={2}
               value={jenisPelayanan}
               onChange={(e) => setJenisPelayanan(e.target.value)}
-              className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
             />
           </div>
 
@@ -193,21 +193,21 @@ export const OdgjPatientModal: React.FC<OdgjPatientModalProps> = ({
               value={ket}
               onChange={(e) => setKet(e.target.value)}
               placeholder="Kosongkan jika tidak ada"
-              className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-sky-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-sky-50"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded bg-teal-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+              className="rounded bg-sky-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-sky-700"
             >
               {editingPatient ? 'Simpan Perubahan' : 'Tambahkan Pasien'}
             </button>

@@ -120,8 +120,8 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-sky-200 bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-sky-200 px-6 py-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               {editingRecord
@@ -135,7 +135,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded p-1.5 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
             aria-label="Tutup modal"
           >
             <X className="h-4 w-4" />
@@ -157,7 +157,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                 min={1}
                 value={kecamatanNo}
                 onChange={(e) => setKecamatanNo(Number(e.target.value))}
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
@@ -168,7 +168,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                 value={kecamatan}
                 onChange={(e) => handleKecamatanSelect(e.target.value)}
                 placeholder="Contoh: Kragilan"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
               <datalist id="balita-kecamatan-datalist">
                 {existingKecamatanList.map((k) => (
@@ -185,12 +185,12 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                 value={fasyankes}
                 onChange={(e) => setFasyankes(e.target.value)}
                 placeholder="Contoh: Kragilan atau Pematang"
-                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+                className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="rounded border border-slate-200 bg-slate-50 p-4 space-y-4">
+          <div className="rounded border border-sky-200 bg-sky-50 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                 Balita Mendapatkan Pelayanan Kesehatan Sesuai Standar
@@ -212,7 +212,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                     setDilayani12_23(v);
                     if (syncSasaran) setSasaran12_23(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -226,7 +226,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                     setDilayani24_35(v);
                     if (syncSasaran) setSasaran24_35(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -240,13 +240,13 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                     setDilayani36_59(v);
                     if (syncSasaran) setSasaran36_59(v);
                   }}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded border border-slate-200 bg-slate-50 p-4 space-y-4">
+          <div className="rounded border border-sky-200 bg-sky-50 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                 Jumlah Sasaran Balita
@@ -256,7 +256,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                   type="checkbox"
                   checked={syncSasaran}
                   onChange={(e) => setSyncSasaran(e.target.checked)}
-                  className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                  className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                 />
                 Samakan Sasaran dengan Jumlah Dilayani (100%)
               </label>
@@ -271,7 +271,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                   value={effSas12}
                   disabled={syncSasaran}
                   onChange={(e) => setSasaran12_23(Math.max(0, Number(e.target.value)))}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-600 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-sky-100/60 disabled:text-slate-600 focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -282,7 +282,7 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                   value={effSas24}
                   disabled={syncSasaran}
                   onChange={(e) => setSasaran24_35(Math.max(0, Number(e.target.value)))}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-600 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-sky-100/60 disabled:text-slate-600 focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -293,12 +293,12 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
                   value={effSas36}
                   disabled={syncSasaran}
                   onChange={(e) => setSasaran36_59(Math.max(0, Number(e.target.value)))}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-slate-100 disabled:text-slate-600 focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-num disabled:bg-sky-100/60 disabled:text-slate-600 focus:border-sky-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 pt-2.5 text-xs">
+            <div className="flex items-center justify-between border-t border-sky-200 pt-2.5 text-xs">
               <span className="text-slate-600">
                 Total Sasaran: <strong className="font-mono-num">{totalSasaran.toLocaleString('id-ID')}</strong>
               </span>
@@ -315,21 +315,21 @@ export const BalitaFacilityModal: React.FC<BalitaFacilityModalProps> = ({
               value={ket}
               onChange={(e) => setKet(e.target.value)}
               placeholder="Kosongkan jika tidak ada"
-              className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-sky-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-sky-50"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded bg-teal-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+              className="rounded bg-sky-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-sky-700"
             >
               {editingRecord ? 'Simpan Perubahan' : 'Tambahkan Fasyankes'}
             </button>

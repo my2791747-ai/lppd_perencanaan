@@ -125,8 +125,8 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="flex flex-col gap-3 rounded-lg border border-sky-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-100 pb-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -137,8 +137,8 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
               }}
               className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
                 subTab === 'fasyankes'
-                  ? 'bg-teal-700 text-white'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'bg-sky-600 text-white'
+                  : 'border border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
               }`}
             >
               Data Fasyankes (Format 1 &amp; 2) · {records.length}
@@ -152,8 +152,8 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
               }}
               className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
                 subTab === 'pasien'
-                  ? 'bg-teal-700 text-white'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'bg-sky-600 text-white'
+                  : 'border border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
               }`}
             >
               Rincian Pasien Terduga (Format 3) · {patients.length}
@@ -164,12 +164,12 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
             <button
               type="button"
               onClick={onExportJson}
-              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
             >
               <Download className="h-3.5 w-3.5" />
               Backup JSON
             </button>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50">
               <Upload className="h-3.5 w-3.5" />
               Impor JSON
               <input type="file" accept=".json" onChange={handleFileUpload} className="hidden" />
@@ -181,7 +181,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                   setEditingFacility(null);
                   setFacilityModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
+                className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tambah Fasyankes
@@ -193,7 +193,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                   setEditingPatient(null);
                   setPatientModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
+                className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tambah Pasien
@@ -214,7 +214,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                   ? 'Cari kecamatan atau puskesmas/klinik/RS...'
                   : 'Cari nomor, nama pasien, RS/puskesmas, kecamatan...'
               }
-              className="w-full rounded border border-slate-300 py-1.5 pl-9 pr-3 text-sm focus:border-teal-600 focus:outline-none"
+              className="w-full rounded border border-slate-300 py-1.5 pl-9 pr-3 text-sm focus:border-sky-500 focus:outline-none"
             />
           </div>
           <div className="text-xs text-slate-500 font-mono-num">
@@ -231,10 +231,10 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
       )}
 
       {subTab === 'fasyankes' ? (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-lg border border-sky-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+              <thead className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
                 <tr>
                   <th className="px-3 py-2.5 w-14 text-center">No</th>
                   <th className="px-3 py-2.5">Kecamatan</th>
@@ -260,7 +260,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                               setEditingFacility(null);
                               setFacilityModalOpen(true);
                             }}
-                            className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
+                            className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             Tambah Data Pertama
@@ -273,7 +273,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                   </tr>
                 ) : (
                   filteredFacilities.map((rec) => (
-                    <tr key={rec.id} className="hover:bg-slate-50/80">
+                    <tr key={rec.id} className="hover:bg-sky-50/80">
                       <td className="px-3 py-2.5 text-center font-mono-num text-slate-500">
                         {rec.kecamatanNo}
                       </td>
@@ -331,7 +331,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                                 setEditingFacility(rec);
                                 setFacilityModalOpen(true);
                               }}
-                              className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-teal-700"
+                              className="rounded p-1 text-slate-500 hover:bg-sky-100/60 hover:text-sky-600"
                               title="Edit"
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -352,7 +352,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                 )}
               </tbody>
               {filteredFacilities.length > 0 && (
-                <tfoot className="border-t border-slate-300 bg-slate-50 font-semibold text-slate-900">
+                <tfoot className="border-t border-slate-300 bg-sky-50 font-semibold text-slate-900">
                   <tr>
                     <td colSpan={3} className="px-3 py-2.5 text-right">
                       Total ({filteredFacilities.length} Fasyankes ditampilkan)
@@ -388,10 +388,10 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-lg border border-sky-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+              <thead className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
                 <tr>
                   <th className="px-3 py-2.5 w-20 text-center">No</th>
                   <th className="px-3 py-2.5">Nama</th>
@@ -413,7 +413,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                   </tr>
                 ) : (
                   filteredPatients.map((pt) => (
-                    <tr key={pt.id} className="hover:bg-slate-50/80">
+                    <tr key={pt.id} className="hover:bg-sky-50/80">
                       <td className="px-3 py-2.5 text-center font-mono-num text-slate-500">
                         {pt.nomor}
                       </td>
@@ -452,7 +452,7 @@ export const TbcDataManagerView: React.FC<TbcDataManagerViewProps> = ({
                                 setEditingPatient(pt);
                                 setPatientModalOpen(true);
                               }}
-                              className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-teal-700"
+                              className="rounded p-1 text-slate-500 hover:bg-sky-100/60 hover:text-sky-600"
                               title="Edit"
                             >
                               <Pencil className="h-3.5 w-3.5" />

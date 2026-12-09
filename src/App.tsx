@@ -2206,22 +2206,22 @@ function AuthenticatedWorkspace({
   const currentPeriodId = periodMaps[activeModule].activeId;
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <div className="min-h-screen bg-sky-50 text-slate-900">
       {/* TOP BAR (Hidden on print) */}
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="border-b border-slate-100">
-          <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <header className="no-print sticky top-0 z-30 border-b border-sky-200 bg-sky-100/90 backdrop-blur-sm">
+        <div className="border-b border-sky-200/80">
+          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
             {/* Brand Wordmark + Module Switcher */}
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+              <span className="text-sm font-bold tracking-tight text-sky-950 whitespace-nowrap shrink-0">
                 SIP-IKK
               </span>
-              <span className="text-slate-300 shrink-0">/</span>
+              <span className="text-sky-300 shrink-0">/</span>
               <select
                 value={activeModule}
                 onChange={(e) => setActiveModule(e.target.value as ReportModule)}
                 aria-label="Pilih Jenis Indikator Laporan"
-                className="w-full max-w-[220px] sm:max-w-[300px] rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-teal-600 focus:outline-none"
+                className="w-full max-w-[220px] sm:max-w-[300px] rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-sky-500 focus:outline-none"
               >
                 <option value="kematianibu">1.b.1 — Kematian Ibu (IKK 1.b.1)</option>
                 <option value="stunting">1.b.2 — Prevalensi Stunting (IKK 1.b.2)</option>
@@ -2247,7 +2247,7 @@ function AuthenticatedWorkspace({
                   value={currentPeriodId || ''}
                   onChange={(e) => periodMaps[activeModule].setActiveId(e.target.value)}
                   aria-label="Pilih Tahun Pelaporan"
-                  className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-teal-600 focus:outline-none"
+                  className="rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-sky-500 focus:outline-none"
                 >
                   {currentPeriodsList.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -2263,7 +2263,7 @@ function AuthenticatedWorkspace({
                     setNewYearModalOpen(true);
                   }}
                   title="Tambah Tahun Pelaporan Baru"
-                  className="rounded border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  className="rounded border border-sky-300 bg-white p-1.5 text-sky-800 hover:bg-sky-50 hover:text-sky-950"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -2272,22 +2272,22 @@ function AuthenticatedWorkspace({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 rounded bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 whitespace-nowrap"
               >
                 <Printer className="h-3.5 w-3.5" />
                 Cetak / PDF
               </button>
 
-              <div className="h-5 w-px bg-slate-200" aria-hidden="true" />
+              <div className="h-5 w-px bg-sky-200" aria-hidden="true" />
 
               <div className="flex items-center gap-2">
                 <div className="hidden items-center gap-2 md:flex">
                   <div className="text-right leading-tight">
-                    <div className="max-w-[150px] truncate text-[11px] font-semibold text-slate-800">
+                    <div className="max-w-[150px] truncate text-[11px] font-semibold text-slate-900">
                       {userProfile.displayName}
                     </div>
                     <div
-                      className="max-w-[150px] truncate text-[10px] text-slate-500"
+                      className="max-w-[150px] truncate text-[10px] text-slate-600"
                       title={userProfile.email}
                     >
                       {userProfile.email}
@@ -2296,8 +2296,8 @@ function AuthenticatedWorkspace({
                   <span
                     className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                       isAdmin
-                        ? 'border-teal-700 bg-teal-50 text-teal-900'
-                        : 'border-slate-300 bg-slate-50 text-slate-700'
+                        ? 'border-sky-600 bg-white text-sky-800'
+                        : 'border-sky-300 bg-white text-slate-700'
                     }`}
                   >
                     {isAdmin ? 'Admin' : 'User'}
@@ -2307,7 +2307,7 @@ function AuthenticatedWorkspace({
                   type="button"
                   onClick={() => void onLogout()}
                   title={`Keluar (${userProfile.email})`}
-                  className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50 hover:text-slate-900 whitespace-nowrap"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Keluar</span>
@@ -2318,37 +2318,39 @@ function AuthenticatedWorkspace({
         </div>
 
         {/* Full-Width Navigation Menu Row */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <nav className="flex flex-wrap items-center gap-x-7 gap-y-1">
-            {(
-              [
-                { id: 'laporan', label: 'Pratinjau Laporan' },
-                { id: 'data', label: 'Input & Kelola Data' },
-                { id: 'ringkasan', label: 'Ringkasan Capaian' },
-                { id: 'pengaturan', label: 'Kop & Tanda Tangan' },
-                ...(isAdmin
-                  ? [{ id: 'manajemen_user' as AppTab, label: 'Manajemen User' }]
-                  : []),
-              ] as { id: AppTab; label: string }[]
-            ).map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`relative py-2.5 whitespace-nowrap text-xs sm:text-[13px] font-semibold transition-colors ${
-                    isActive ? 'text-teal-800' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {item.label}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-700" />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+        <div className="bg-sky-50/90">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <nav className="flex flex-wrap items-center gap-x-7 gap-y-1">
+              {(
+                [
+                  { id: 'laporan', label: 'Pratinjau Laporan' },
+                  { id: 'data', label: 'Input & Kelola Data' },
+                  { id: 'ringkasan', label: 'Ringkasan Capaian' },
+                  { id: 'pengaturan', label: 'Kop & Tanda Tangan' },
+                  ...(isAdmin
+                    ? [{ id: 'manajemen_user' as AppTab, label: 'Manajemen User' }]
+                    : []),
+                ] as { id: AppTab; label: string }[]
+              ).map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`relative py-2.5 whitespace-nowrap text-xs sm:text-[13px] font-semibold transition-colors ${
+                      isActive ? 'text-sky-800' : 'text-slate-700 hover:text-sky-900'
+                    }`}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-sky-600" />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -2383,9 +2385,9 @@ function AuthenticatedWorkspace({
             if (!period) return null;
             return (
               <div className="space-y-4">
-                <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+                <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="rounded border border-teal-700 bg-teal-50 px-3 py-1.5 text-left text-teal-900">
+                    <div className="rounded border border-sky-600 bg-sky-50 px-3 py-1.5 text-left text-sky-900">
                       <div className="text-xs font-semibold">
                         Format Data Pendukung {cfg.boxLine2} ({cfg.ikkCode})
                       </div>
@@ -2397,14 +2399,14 @@ function AuthenticatedWorkspace({
                         onClick={() =>
                           exportSimpleIkkToCsv(period.records, period.tahun, headerSettings, cfg)
                         }
-                        className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                       >
                         <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                         Ekspor Excel (CSV)
                       </button>
                     </div>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                     <span>
                       Indikator:{' '}
                       <strong className="text-slate-800">
@@ -2445,7 +2447,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'stunting' && activeStuntingPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:gap-1.5">
                   {STUNTING_FORMAT_OPTIONS.map((opt) => {
@@ -2457,8 +2459,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedStuntingFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -2478,14 +2480,14 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
                   </button>
                 </div>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator: <strong className="text-slate-800">Prevalensi Stunting (IKK 1.b.2)</strong>
                 </span>
@@ -2523,7 +2525,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'balita' && activeBalitaPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:gap-1.5">
                   {BALITA_FORMAT_OPTIONS.map((opt) => {
@@ -2535,8 +2537,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedBalitaFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -2556,14 +2558,14 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
                   </button>
                 </div>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">Pelayanan Kesehatan Balita (IKK 1.b.6)</strong>
@@ -2601,7 +2603,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'pendidikandasar' && activePddPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:gap-1.5">
                   {PDD_FORMAT_OPTIONS.map((opt) => {
@@ -2613,8 +2615,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedPddFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -2634,14 +2636,14 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
                   </button>
                 </div>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">
@@ -2681,9 +2683,9 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'usia1559' && activeU1559Period && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="rounded border border-teal-700 bg-teal-50 px-3 py-1.5 text-left text-teal-900">
+                <div className="rounded border border-sky-600 bg-sky-50 px-3 py-1.5 text-left text-sky-900">
                   <div className="text-xs font-semibold">
                     Format Data Pendukung Pembilang / Penyebut (IKK 1.b.8)
                   </div>
@@ -2701,14 +2703,14 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
                   </button>
                 </div>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">Pelayanan Usia 15-59 Tahun (IKK 1.b.8)</strong>
@@ -2745,7 +2747,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'hipertensi' && activeHtPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:gap-1.5">
                   {HT_FORMAT_OPTIONS.map((opt) => {
@@ -2757,8 +2759,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedHtFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -2778,14 +2780,14 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
                   </button>
                 </div>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">Pelayanan Hipertensi (IKK 1.b.10)</strong>
@@ -2823,7 +2825,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'hiv' && activeHivPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:gap-1.5">
                   {HIV_FORMAT_OPTIONS.map((opt) => {
@@ -2835,8 +2837,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedHivFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -2857,7 +2859,7 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
@@ -2865,7 +2867,7 @@ function AuthenticatedWorkspace({
                 </div>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator: <strong className="text-slate-800">Pelayanan HIV (IKK 1.b.14)</strong>
                 </span>
@@ -2899,7 +2901,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'dm' && activeDmPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:gap-1.5">
                   {DM_FORMAT_OPTIONS.map((opt) => {
@@ -2911,8 +2913,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedDmFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -2933,7 +2935,7 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
@@ -2941,7 +2943,7 @@ function AuthenticatedWorkspace({
                 </div>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">Pelayanan Diabetes Melitus (IKK 1.b.11)</strong>
@@ -2983,7 +2985,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'tbc' && activeTbcPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-1.5">
                   {TBC_FORMAT_OPTIONS.map((opt) => {
@@ -2995,8 +2997,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedTbcFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -3018,7 +3020,7 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
@@ -3026,7 +3028,7 @@ function AuthenticatedWorkspace({
                 </div>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">Pelayanan Tuberkulosis (IKK 1.b.13)</strong>
@@ -3063,7 +3065,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'odgj' && activeOdgjPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-1.5">
                   {ODGJ_FORMAT_OPTIONS.map((opt) => {
@@ -3075,8 +3077,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedOdgjFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -3098,7 +3100,7 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
@@ -3106,7 +3108,7 @@ function AuthenticatedWorkspace({
                 </div>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">Pelayanan ODGJ Berat (IKK 1.b.12)</strong>
@@ -3146,9 +3148,9 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'bbl' && activeBblPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="rounded border border-teal-700 bg-teal-50 px-3 py-1.5 text-left text-teal-900">
+                <div className="rounded border border-sky-600 bg-sky-50 px-3 py-1.5 text-left text-sky-900">
                   <div className="text-xs font-semibold">
                     Format Data Pendukung Pembilang / Penyebut (IKK 1.b.5)
                   </div>
@@ -3167,7 +3169,7 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
@@ -3175,7 +3177,7 @@ function AuthenticatedWorkspace({
                 </div>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">
@@ -3215,7 +3217,7 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'laporan' && activeModule === 'ibubersalin' && activeIbPeriod && (
           <div className="space-y-4">
-            <div className="no-print rounded-lg border border-slate-200 bg-white p-3.5">
+            <div className="no-print rounded-lg border border-sky-200 bg-white p-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:gap-1.5">
                   {IB_FORMAT_OPTIONS.map((opt) => {
@@ -3227,8 +3229,8 @@ function AuthenticatedWorkspace({
                         onClick={() => setSelectedIbFormat(opt.id)}
                         className={`rounded border px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? 'border-teal-700 bg-teal-50 text-teal-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-sky-600 bg-sky-50 text-sky-900'
+                            : 'border-sky-200 bg-white text-slate-700 hover:bg-sky-50'
                         }`}
                       >
                         <div className="text-xs font-semibold">{opt.label}</div>
@@ -3249,7 +3251,7 @@ function AuthenticatedWorkspace({
                         headerSettings
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     Ekspor Excel (CSV)
@@ -3257,7 +3259,7 @@ function AuthenticatedWorkspace({
                 </div>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-sky-100 pt-2 text-[11px] text-slate-500">
                 <span>
                   Indikator:{' '}
                   <strong className="text-slate-800">
@@ -3589,15 +3591,15 @@ function AuthenticatedWorkspace({
       {/* NEW REPORTING YEAR MODAL */}
       {newYearModalOpen && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <div className="w-full max-w-md rounded-lg border border-sky-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
               <h3 className="text-sm font-semibold text-slate-900">
                 Buat Periode Laporan Baru ({MODULE_LABELS[activeModule]})
               </h3>
               <button
                 type="button"
                 onClick={() => setNewYearModalOpen(false)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded p-1 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -3613,15 +3615,15 @@ function AuthenticatedWorkspace({
                   max={2100}
                   value={newYearInput}
                   onChange={(e) => setNewYearInput(Number(e.target.value))}
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm font-mono-num focus:border-teal-600 focus:outline-none"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm font-mono-num focus:border-sky-500 focus:outline-none"
                 />
               </div>
-              <label className="flex items-start gap-2.5 rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-start gap-2.5 rounded border border-sky-200 bg-sky-50 p-3 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={cloneStructure}
                   onChange={(e) => setCloneStructure(e.target.checked)}
-                  className="mt-0.5 rounded border-slate-300 text-teal-700"
+                  className="mt-0.5 rounded border-slate-300 text-sky-600"
                 />
                 <span>
                   Salin daftar Kecamatan &amp; Fasyankes dari tahun aktif dengan angka awal 0 (memudahkan pengisian laporan tahun baru).
@@ -3631,13 +3633,13 @@ function AuthenticatedWorkspace({
                 <button
                   type="button"
                   onClick={() => setNewYearModalOpen(false)}
-                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="rounded bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
+                  className="rounded bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
                 >
                   Buat Periode
                 </button>
@@ -3707,9 +3709,9 @@ export default function App() {
 
   if (!authReady || (user && !profileReady)) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 text-center">
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-teal-700" />
+      <div className="min-h-screen bg-sky-100/60 flex items-center justify-center p-4">
+        <div className="w-full max-w-sm rounded-lg border border-sky-200 bg-white p-6 text-center">
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200 border-t-sky-600" />
           <p className="mt-3 text-xs font-medium text-slate-600">
             Memeriksa sesi &amp; hak akses pengguna...
           </p>
@@ -3724,9 +3726,9 @@ export default function App() {
 
   if (userProfile && userProfile.status === 'inactive') {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6">
-          <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+      <div className="min-h-screen bg-sky-100/60 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-lg border border-sky-200 bg-white p-6">
+          <div className="flex items-center gap-3 border-b border-sky-200 pb-4">
             <SerangCrestSvg className="h-11 w-9 shrink-0" />
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
@@ -3748,11 +3750,11 @@ export default function App() {
               </p>
             </div>
           </div>
-          <div className="mt-5 flex justify-end border-t border-slate-100 pt-4">
+          <div className="mt-5 flex justify-end border-t border-sky-100 pt-4">
             <button
               type="button"
               onClick={() => void logoutFromApp()}
-              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-sky-50"
             >
               <LogOut className="h-3.5 w-3.5" />
               Keluar
