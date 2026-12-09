@@ -1,23 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Eye,
-  EyeOff,
-  FileSpreadsheet,
-  KeyRound,
-  LogOut,
-  Plus,
-  Printer,
-  X,
-} from 'lucide-react';
-import { LoginView } from './components/LoginView';
+import { FileSpreadsheet, Plus, Printer, X } from 'lucide-react';
 import { UserManagementView } from './components/UserManagementView';
 import {
   type AppUserProfile,
-  changeOwnPassword,
-  fetchCurrentUser,
-  hasSessionToken,
-  logoutFromApp,
-} from './authApi';
+  DEFAULT_ADMIN_USER,
+  loadActiveUserId,
+  loadStoredUsers,
+  saveActiveUserId,
+  saveStoredUsers,
+} from './userStore';
 import { DataManagerView } from './components/DataManagerView';
 import { DmDataManagerView } from './components/DmDataManagerView';
 import { DmReportSheet } from './components/DmReportSheet';
@@ -362,11 +353,15 @@ const HT_FORMAT_OPTIONS: { id: HipertensiFormatId; label: string; desc: string }
 ];
 
 function AuthenticatedWorkspace({
+  users,
   userProfile,
-  onLogout,
+  onUsersChange,
+  onSelectActiveUser,
 }: {
+  users: AppUserProfile[];
   userProfile: AppUserProfile;
-  onLogout: () => Promise<void>;
+  onUsersChange: (nextUsers: AppUserProfile[]) => void;
+  onSelectActiveUser: (uid: string) => void;
 }) {
   const isAdmin = userProfile.role === 'admin';
   const [activeModule, setActiveModule] = useState<ReportModule>(() => {
@@ -716,13 +711,6 @@ function AuthenticatedWorkspace({
   const [newYearInput, setNewYearInput] = useState<number>(2026);
   const [cloneStructure, setCloneStructure] = useState<boolean>(true);
   const [toastMsg, setToastMsg] = useState<string>('');
-  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
-  const [currentPw, setCurrentPw] = useState('');
-  const [nextPw, setNextPw] = useState('');
-  const [confirmNextPw, setConfirmNextPw] = useState('');
-  const [showOwnPw, setShowOwnPw] = useState(false);
-  const [savingPw, setSavingPw] = useState(false);
-  const [pwError, setPwError] = useState('');
 
   useEffect(() => {
     if (!isAdmin && activeTab === 'manajemen_user') {
@@ -2295,55 +2283,37 @@ function AuthenticatedWorkspace({
               <div className="h-5 w-px bg-sky-200" aria-hidden="true" />
 
               <div className="flex items-center gap-2">
-                <div className="hidden items-center gap-2 md:flex">
-                  <div className="text-right leading-tight">
-                    <div className="max-w-[150px] truncate text-[11px] font-semibold text-slate-900">
+                {users.filter((u) => u.status === 'active').length > 1 ? (
+                  <select
+                    value={userProfile.uid}
+                    onChange={(e) => onSelectActiveUser(e.target.value)}
+                    aria-label="Pilih Profil Pengguna Aktif"
+                    className="max-w-[180px] rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-sky-500 focus:outline-none"
+                  >
+                    {users
+                      .filter((u) => u.status === 'active')
+                      .map((u) => (
+                        <option key={u.uid} value={u.uid}>
+                          {u.displayName} ({u.role === 'admin' ? 'Admin' : 'User'})
+                        </option>
+                      ))}
+                  </select>
+                ) : (
+                  <div className="hidden items-center gap-2 md:flex">
+                    <span className="max-w-[150px] truncate text-[11px] font-semibold text-slate-900">
                       {userProfile.displayName}
-                    </div>
-                    <div
-                      className="max-w-[150px] truncate font-mono-num text-[10px] text-slate-600"
-                      title={`@${userProfile.username}`}
+                    </span>
+                    <span
+                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                        isAdmin
+                          ? 'border-sky-600 bg-white text-sky-800'
+                          : 'border-sky-300 bg-white text-slate-700'
+                      }`}
                     >
-                      @{userProfile.username}
-                    </div>
+                      {isAdmin ? 'Admin' : 'User'}
+                    </span>
                   </div>
-                  <span
-                    className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                      isAdmin
-                        ? 'border-sky-600 bg-white text-sky-800'
-                        : 'border-sky-300 bg-white text-slate-700'
-                    }`}
-                  >
-                    {isAdmin ? 'Admin' : 'User'}
-                  </span>
-                </div>
-                {!userProfile.isEnvManaged && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCurrentPw('');
-                      setNextPw('');
-                      setConfirmNextPw('');
-                      setShowOwnPw(false);
-                      setPwError('');
-                      setPasswordModalOpen(true);
-                    }}
-                    title="Ubah Password Akun"
-                    className="inline-flex items-center gap-1 rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50 hover:text-slate-900 whitespace-nowrap"
-                  >
-                    <KeyRound className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Password</span>
-                  </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => void onLogout()}
-                  title={`Keluar (@${userProfile.username})`}
-                  className="inline-flex items-center gap-1.5 rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50 hover:text-slate-900 whitespace-nowrap"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Keluar</span>
-                </button>
               </div>
             </div>
           </div>
@@ -3614,7 +3584,10 @@ function AuthenticatedWorkspace({
 
         {activeTab === 'manajemen_user' && isAdmin && (
           <UserManagementView
+            users={users}
             currentUser={userProfile}
+            onUsersChange={onUsersChange}
+            onSelectActiveUser={onSelectActiveUser}
             onShowToast={showToast}
           />
         )}
@@ -3680,184 +3653,51 @@ function AuthenticatedWorkspace({
           </div>
         </div>
       )}
-      {/* CHANGE OWN PASSWORD MODAL */}
-      {passwordModalOpen && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-lg border border-sky-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
-              <h3 className="text-sm font-bold text-slate-900">
-                Ubah Password (@{userProfile.username})
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPasswordModalOpen(false)}
-                className="rounded p-1 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setPwError('');
-                if (nextPw.length < 6) {
-                  setPwError('Password baru minimal 6 karakter.');
-                  return;
-                }
-                if (nextPw !== confirmNextPw) {
-                  setPwError('Konfirmasi password baru tidak cocok.');
-                  return;
-                }
-                setSavingPw(true);
-                try {
-                  await changeOwnPassword(currentPw, nextPw);
-                  setPasswordModalOpen(false);
-                  showToast('Password akun Anda berhasil diperbarui.');
-                } catch (err) {
-                  setPwError(
-                    err instanceof Error ? err.message : 'Gagal memperbarui password.'
-                  );
-                } finally {
-                  setSavingPw(false);
-                }
-              }}
-              className="space-y-3.5 p-5"
-            >
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Password Saat Ini
-                </label>
-                <div className="relative">
-                  <input
-                    type={showOwnPw ? 'text' : 'password'}
-                    required
-                    value={currentPw}
-                    onChange={(e) => setCurrentPw(e.target.value)}
-                    className="w-full rounded border border-slate-300 px-3 py-1.5 pr-9 text-xs focus:border-sky-500 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowOwnPw((v) => !v)}
-                    aria-label={showOwnPw ? 'Sembunyikan password' : 'Lihat password'}
-                    className="absolute right-2.5 top-1.5 text-slate-400 hover:text-sky-700"
-                  >
-                    {showOwnPw ? (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Password Baru (min. 6 karakter)
-                </label>
-                <input
-                  type={showOwnPw ? 'text' : 'password'}
-                  required
-                  minLength={6}
-                  maxLength={128}
-                  value={nextPw}
-                  onChange={(e) => setNextPw(e.target.value)}
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Konfirmasi Password Baru
-                </label>
-                <input
-                  type={showOwnPw ? 'text' : 'password'}
-                  required
-                  minLength={6}
-                  maxLength={128}
-                  value={confirmNextPw}
-                  onChange={(e) => setConfirmNextPw(e.target.value)}
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                />
-              </div>
-              {pwError && (
-                <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                  {pwError}
-                </div>
-              )}
-              <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setPasswordModalOpen(false)}
-                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingPw}
-                  className="rounded bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
-                >
-                  {savingPw ? 'Menyimpan...' : 'Simpan Password'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
 export default function App() {
-  const [authReady, setAuthReady] = useState(false);
-  const [userProfile, setUserProfile] = useState<AppUserProfile | null>(null);
+  const [users, setUsers] = useState<AppUserProfile[]>(() => loadStoredUsers());
+  const [activeUserId, setActiveUserId] = useState<string>(() =>
+    loadActiveUserId(loadStoredUsers())
+  );
 
-  useEffect(() => {
-    let active = true;
-    const verifyInitialSession = async () => {
-      if (!hasSessionToken()) {
-        if (active) {
-          setUserProfile(null);
-          setAuthReady(true);
-        }
-        return;
-      }
-      const profile = await fetchCurrentUser();
-      if (active) {
-        setUserProfile(profile);
-        setAuthReady(true);
-      }
-    };
-    void verifyInitialSession();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const handleLogout = async () => {
-    await logoutFromApp();
-    setUserProfile(null);
+  const handleUsersChange = (nextUsers: AppUserProfile[]) => {
+    setUsers(nextUsers);
+    saveStoredUsers(nextUsers);
+    const currentStillActive = nextUsers.some(
+      (u) => u.uid === activeUserId && u.status === 'active'
+    );
+    if (!currentStillActive) {
+      const fallback =
+        nextUsers.find((u) => u.isRootAdmin && u.status === 'active') ||
+        nextUsers.find((u) => u.status === 'active') ||
+        DEFAULT_ADMIN_USER;
+      setActiveUserId(fallback.uid);
+      saveActiveUserId(fallback.uid);
+    }
   };
 
-  if (!authReady) {
-    return (
-      <div className="min-h-screen bg-sky-100/60 flex items-center justify-center p-4">
-        <div className="w-full max-w-sm rounded-lg border border-sky-200 bg-white p-6 text-center">
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200 border-t-sky-600" />
-          <p className="mt-3 text-xs font-medium text-slate-600">
-            Memeriksa sesi login aplikasi...
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const handleSelectActiveUser = (uid: string) => {
+    const found = users.find((u) => u.uid === uid && u.status === 'active');
+    if (found) {
+      setActiveUserId(found.uid);
+      saveActiveUserId(found.uid);
+    }
+  };
 
-  if (!userProfile) {
-    return <LoginView onLoginSuccess={(profile) => setUserProfile(profile)} />;
-  }
+  const currentUser =
+    users.find((u) => u.uid === activeUserId && u.status === 'active') ||
+    users.find((u) => u.isRootAdmin && u.status === 'active') ||
+    DEFAULT_ADMIN_USER;
 
   return (
     <AuthenticatedWorkspace
-      userProfile={userProfile}
-      onLogout={handleLogout}
+      users={users}
+      userProfile={currentUser}
+      onUsersChange={handleUsersChange}
+      onSelectActiveUser={handleSelectActiveUser}
     />
   );
 }
