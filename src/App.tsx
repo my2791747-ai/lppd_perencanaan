@@ -1,14 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FileSpreadsheet, Plus, Printer, X } from 'lucide-react';
-import { UserManagementView } from './components/UserManagementView';
-import {
-  type AppUserProfile,
-  DEFAULT_ADMIN_USER,
-  loadActiveUserId,
-  loadStoredUsers,
-  saveActiveUserId,
-  saveStoredUsers,
-} from './userStore';
 import { DataManagerView } from './components/DataManagerView';
 import { DmDataManagerView } from './components/DmDataManagerView';
 import { DmReportSheet } from './components/DmReportSheet';
@@ -142,7 +133,7 @@ type ReportModule =
   | 'odgj'
   | 'tbc'
   | 'hiv';
-type AppTab = 'laporan' | 'data' | 'ringkasan' | 'pengaturan' | 'manajemen_user';
+type AppTab = 'laporan' | 'data' | 'ringkasan' | 'pengaturan';
 
 const VALID_MODULES: ReportModule[] = [
   'kematianibu',
@@ -352,18 +343,7 @@ const HT_FORMAT_OPTIONS: { id: HipertensiFormatId; label: string; desc: string }
   },
 ];
 
-function AuthenticatedWorkspace({
-  users,
-  userProfile,
-  onUsersChange,
-  onSelectActiveUser,
-}: {
-  users: AppUserProfile[];
-  userProfile: AppUserProfile;
-  onUsersChange: (nextUsers: AppUserProfile[]) => void;
-  onSelectActiveUser: (uid: string) => void;
-}) {
-  const isAdmin = userProfile.role === 'admin';
+export default function App() {
   const [activeModule, setActiveModule] = useState<ReportModule>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_MODULE_KEY);
@@ -711,12 +691,6 @@ function AuthenticatedWorkspace({
   const [newYearInput, setNewYearInput] = useState<number>(2026);
   const [cloneStructure, setCloneStructure] = useState<boolean>(true);
   const [toastMsg, setToastMsg] = useState<string>('');
-
-  useEffect(() => {
-    if (!isAdmin && activeTab === 'manajemen_user') {
-      setActiveTab('laporan');
-    }
-  }, [isAdmin, activeTab]);
 
   useEffect(() => {
     try {
@@ -2279,42 +2253,6 @@ function AuthenticatedWorkspace({
                 <Printer className="h-3.5 w-3.5" />
                 Cetak / PDF
               </button>
-
-              <div className="h-5 w-px bg-sky-200" aria-hidden="true" />
-
-              <div className="flex items-center gap-2">
-                {users.filter((u) => u.status === 'active').length > 1 ? (
-                  <select
-                    value={userProfile.uid}
-                    onChange={(e) => onSelectActiveUser(e.target.value)}
-                    aria-label="Pilih Profil Pengguna Aktif"
-                    className="max-w-[180px] rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-sky-500 focus:outline-none"
-                  >
-                    {users
-                      .filter((u) => u.status === 'active')
-                      .map((u) => (
-                        <option key={u.uid} value={u.uid}>
-                          {u.displayName} ({u.role === 'admin' ? 'Admin' : 'User'})
-                        </option>
-                      ))}
-                  </select>
-                ) : (
-                  <div className="hidden items-center gap-2 md:flex">
-                    <span className="max-w-[150px] truncate text-[11px] font-semibold text-slate-900">
-                      {userProfile.displayName}
-                    </span>
-                    <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        isAdmin
-                          ? 'border-sky-600 bg-white text-sky-800'
-                          : 'border-sky-300 bg-white text-slate-700'
-                      }`}
-                    >
-                      {isAdmin ? 'Admin' : 'User'}
-                    </span>
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </div>
@@ -2329,9 +2267,6 @@ function AuthenticatedWorkspace({
                   { id: 'data', label: 'Input & Kelola Data' },
                   { id: 'ringkasan', label: 'Ringkasan Capaian' },
                   { id: 'pengaturan', label: 'Kop & Tanda Tangan' },
-                  ...(isAdmin
-                    ? [{ id: 'manajemen_user' as AppTab, label: 'Manajemen User' }]
-                    : []),
                 ] as { id: AppTab; label: string }[]
               ).map((item) => {
                 const isActive = activeTab === item.id;
@@ -3581,16 +3516,6 @@ function AuthenticatedWorkspace({
             onResetDefault={handleResetDefault}
           />
         )}
-
-        {activeTab === 'manajemen_user' && isAdmin && (
-          <UserManagementView
-            users={users}
-            currentUser={userProfile}
-            onUsersChange={onUsersChange}
-            onSelectActiveUser={onSelectActiveUser}
-            onShowToast={showToast}
-          />
-        )}
       </main>
 
       {/* NEW REPORTING YEAR MODAL */}
@@ -3654,50 +3579,5 @@ function AuthenticatedWorkspace({
         </div>
       )}
     </div>
-  );
-}
-
-export default function App() {
-  const [users, setUsers] = useState<AppUserProfile[]>(() => loadStoredUsers());
-  const [activeUserId, setActiveUserId] = useState<string>(() =>
-    loadActiveUserId(loadStoredUsers())
-  );
-
-  const handleUsersChange = (nextUsers: AppUserProfile[]) => {
-    setUsers(nextUsers);
-    saveStoredUsers(nextUsers);
-    const currentStillActive = nextUsers.some(
-      (u) => u.uid === activeUserId && u.status === 'active'
-    );
-    if (!currentStillActive) {
-      const fallback =
-        nextUsers.find((u) => u.isRootAdmin && u.status === 'active') ||
-        nextUsers.find((u) => u.status === 'active') ||
-        DEFAULT_ADMIN_USER;
-      setActiveUserId(fallback.uid);
-      saveActiveUserId(fallback.uid);
-    }
-  };
-
-  const handleSelectActiveUser = (uid: string) => {
-    const found = users.find((u) => u.uid === uid && u.status === 'active');
-    if (found) {
-      setActiveUserId(found.uid);
-      saveActiveUserId(found.uid);
-    }
-  };
-
-  const currentUser =
-    users.find((u) => u.uid === activeUserId && u.status === 'active') ||
-    users.find((u) => u.isRootAdmin && u.status === 'active') ||
-    DEFAULT_ADMIN_USER;
-
-  return (
-    <AuthenticatedWorkspace
-      users={users}
-      userProfile={currentUser}
-      onUsersChange={handleUsersChange}
-      onSelectActiveUser={handleSelectActiveUser}
-    />
   );
 }
