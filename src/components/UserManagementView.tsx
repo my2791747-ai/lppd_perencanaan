@@ -2,29 +2,27 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Edit2,
-  MailPlus,
+  Eye,
+  EyeOff,
   RefreshCw,
   Search,
   Shield,
   Trash2,
   User as UserIcon,
   UserCheck,
+  UserPlus,
   UserX,
   X,
 } from 'lucide-react';
 import {
-  type AppUserInvite,
   type AppUserProfile,
-  BOOTSTRAPPED_ADMIN_EMAIL,
-  deleteInviteByAdmin,
+  createUserByAdmin,
   deleteUserByAdmin,
-  fetchAllInvites,
   fetchAllUsers,
   updateUserByAdmin,
-  upsertInviteByAdmin,
   type UserRole,
   type UserStatus,
-} from '../firebase';
+} from '../authApi';
 
 interface UserManagementViewProps {
   currentUser: AppUserProfile;
@@ -34,16 +32,18 @@ interface UserManagementViewProps {
 type RoleFilter = 'all' | UserRole;
 type StatusFilter = 'all' | UserStatus;
 
-function formatTimestamp(ts?: { toDate?: () => Date } | null): string {
-  if (!ts || typeof ts.toDate !== 'function') return '—';
+function formatTimestamp(iso?: string | null): string {
+  if (!iso) return '—';
   try {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '—';
     return new Intl.DateTimeFormat('id-ID', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-    }).format(ts.toDate());
+    }).format(date);
   } catch {
     return '—';
   }
@@ -54,11 +54,23 @@ export function UserManagementView({
   onShowToast,
 }: UserManagementViewProps) {
   const [users, setUsers] = useState<AppUserProfile[]>([]);
-  const [invites, setInvites] = useState<AppUserInvite[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+
+  // Create new user modal
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [createUsername, setCreateUsername] = useState('');
+  const [createPassword, setCreatePassword] = useState('');
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
+  const [createDisplayName, setCreateDisplayName] = useState('');
+  const [createRole, setCreateRole] = useState<UserRole>('user');
+  const [createUnitKerja, setCreateUnitKerja] = useState('');
+  const [createJabatan, setCreateJabatan] = useState('');
+  const [savingCreate, setSavingCreate] = useState(false);
+  const [createError, setCreateError] = useState('');
 
   // Edit existing user modal
   const [editingUser, setEditingUser] = useState<AppUserProfile | null>(null);
@@ -67,35 +79,25 @@ export function UserManagementView({
   const [editStatus, setEditStatus] = useState<UserStatus>('active');
   const [editUnitKerja, setEditUnitKerja] = useState('');
   const [editJabatan, setEditJabatan] = useState('');
+  const [editNewPassword, setEditNewPassword] = useState('');
+  const [showEditPassword, setShowEditPassword] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState('');
 
-  // Invite / pre-register modal
-  const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<UserRole>('user');
-  const [inviteUnitKerja, setInviteUnitKerja] = useState('');
-  const [inviteJabatan, setInviteJabatan] = useState('');
-  const [savingInvite, setSavingInvite] = useState(false);
-  const [inviteError, setInviteError] = useState('');
-
   // Delete confirmation modal
-  const [deleteTarget, setDeleteTarget] = useState<
-    | { kind: 'user'; item: AppUserProfile }
-    | { kind: 'invite'; item: AppUserInvite }
-    | null
-  >(null);
+  const [deleteTarget, setDeleteTarget] = useState<AppUserProfile | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
-      const [userList, inviteList] = await Promise.all([
-        fetchAllUsers(),
-        fetchAllInvites(),
-      ]);
+      const userList = await fetchAllUsers();
       setUsers(userList);
-      setInvites(inviteList);
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : 'Gagal memuat daftar pengguna.'
+      );
     } finally {
       setLoading(false);
     }
@@ -104,16 +106,6 @@ export function UserManagementView({
   useEffect(() => {
     void loadData();
   }, [loadData]);
-
-  const registeredEmailsSet = useMemo(
-    () => new Set(users.map((u) => u.email.toLowerCase())),
-    [users]
-  );
-
-  const pendingInvites = useMemo(
-    () => invites.filter((inv) => !registeredEmailsSet.has(inv.email.toLowerCase())),
-    [invites, registeredEmailsSet]
-  );
 
   const stats = useMemo(() => {
     const adminCount = users.filter((u) => u.role === 'admin').length;
@@ -124,9 +116,8 @@ export function UserManagementView({
       adminCount,
       userCount,
       activeCount,
-      pendingInvites: pendingInvites.length,
     };
-  }, [users, pendingInvites]);
+  }, [users]);
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -136,12 +127,68 @@ export function UserManagementView({
       if (!q) return true;
       return (
         u.displayName.toLowerCase().includes(q) ||
-        u.email.toLowerCase().includes(q) ||
+        u.username.toLowerCase().includes(q) ||
         (u.unitKerja || '').toLowerCase().includes(q) ||
         (u.jabatan || '').toLowerCase().includes(q)
       );
     });
   }, [users, searchQuery, roleFilter, statusFilter]);
+
+  const openCreateModal = () => {
+    setCreateUsername('');
+    setCreatePassword('');
+    setShowCreatePassword(false);
+    setCreateDisplayName('');
+    setCreateRole('user');
+    setCreateUnitKerja('');
+    setCreateJabatan('');
+    setCreateError('');
+    setCreateModalOpen(true);
+  };
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateError('');
+
+    const cleanUsername = createUsername.trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,64}$/.test(cleanUsername)) {
+      setCreateError(
+        'Username minimal 3 karakter dan hanya boleh huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-).'
+      );
+      return;
+    }
+    if (createPassword.length < 6) {
+      setCreateError('Password awal minimal 6 karakter.');
+      return;
+    }
+    if (!createDisplayName.trim()) {
+      setCreateError('Nama tampilan tidak boleh kosong.');
+      return;
+    }
+
+    setSavingCreate(true);
+    try {
+      await createUserByAdmin({
+        username: cleanUsername,
+        password: createPassword,
+        displayName: createDisplayName.trim(),
+        role: createRole,
+        unitKerja: createUnitKerja.trim(),
+        jabatan: createJabatan.trim(),
+      });
+      onShowToast(
+        `Akun @${cleanUsername} (${createRole === 'admin' ? 'Admin' : 'User'}) berhasil dibuat.`
+      );
+      setCreateModalOpen(false);
+      await loadData();
+    } catch (err) {
+      setCreateError(
+        err instanceof Error ? err.message : 'Gagal membuat akun pengguna baru.'
+      );
+    } finally {
+      setSavingCreate(false);
+    }
+  };
 
   const openEditModal = (u: AppUserProfile) => {
     setEditingUser(u);
@@ -150,6 +197,8 @@ export function UserManagementView({
     setEditStatus(u.status);
     setEditUnitKerja(u.unitKerja || '');
     setEditJabatan(u.jabatan || '');
+    setEditNewPassword('');
+    setShowEditPassword(false);
     setEditError('');
   };
 
@@ -159,8 +208,7 @@ export function UserManagementView({
     setEditError('');
 
     const isSelf = editingUser.uid === currentUser.uid;
-    const isRootAdmin =
-      editingUser.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL;
+    const isRootAdmin = editingUser.isRootAdmin;
 
     if ((isSelf || isRootAdmin) && (editRole !== 'admin' || editStatus !== 'active')) {
       setEditError(
@@ -169,14 +217,20 @@ export function UserManagementView({
       return;
     }
 
+    if (editNewPassword.length > 0 && editNewPassword.length < 6) {
+      setEditError('Password baru minimal 6 karakter.');
+      return;
+    }
+
     setSavingEdit(true);
     try {
       await updateUserByAdmin(editingUser.uid, {
-        displayName: editDisplayName,
+        displayName: editDisplayName.trim(),
         role: editRole,
         status: editStatus,
-        unitKerja: editUnitKerja,
-        jabatan: editJabatan,
+        unitKerja: editUnitKerja.trim(),
+        jabatan: editJabatan.trim(),
+        ...(editNewPassword.length > 0 ? { newPassword: editNewPassword } : {}),
       });
       onShowToast(`Data pengguna ${editDisplayName.trim()} berhasil diperbarui.`);
       setEditingUser(null);
@@ -192,92 +246,45 @@ export function UserManagementView({
 
   const handleQuickRoleToggle = async (u: AppUserProfile) => {
     const isSelf = u.uid === currentUser.uid;
-    const isRootAdmin = u.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL;
-    if (isSelf || isRootAdmin) return;
+    if (isSelf || u.isRootAdmin) return;
 
     const nextRole: UserRole = u.role === 'admin' ? 'user' : 'admin';
-    await updateUserByAdmin(u.uid, {
-      displayName: u.displayName,
-      role: nextRole,
-      status: u.status,
-      unitKerja: u.unitKerja || '',
-      jabatan: u.jabatan || '',
-    });
-    onShowToast(
-      `Peran ${u.displayName} diubah menjadi ${nextRole === 'admin' ? 'Admin' : 'User'}.`
-    );
-    await loadData();
+    try {
+      await updateUserByAdmin(u.uid, {
+        displayName: u.displayName,
+        role: nextRole,
+        status: u.status,
+        unitKerja: u.unitKerja || '',
+        jabatan: u.jabatan || '',
+      });
+      onShowToast(
+        `Peran ${u.displayName} diubah menjadi ${nextRole === 'admin' ? 'Admin' : 'User'}.`
+      );
+      await loadData();
+    } catch (err) {
+      onShowToast(err instanceof Error ? err.message : 'Gagal mengubah peran pengguna.');
+    }
   };
 
   const handleQuickStatusToggle = async (u: AppUserProfile) => {
     const isSelf = u.uid === currentUser.uid;
-    const isRootAdmin = u.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL;
-    if (isSelf || isRootAdmin) return;
+    if (isSelf || u.isRootAdmin) return;
 
     const nextStatus: UserStatus = u.status === 'active' ? 'inactive' : 'active';
-    await updateUserByAdmin(u.uid, {
-      displayName: u.displayName,
-      role: u.role,
-      status: nextStatus,
-      unitKerja: u.unitKerja || '',
-      jabatan: u.jabatan || '',
-    });
-    onShowToast(
-      `Akun ${u.displayName} ${nextStatus === 'active' ? 'diaktifkan' : 'dinonaktifkan'}.`
-    );
-    await loadData();
-  };
-
-  const openNewInviteModal = (prefill?: AppUserInvite) => {
-    setInviteEmail(prefill ? prefill.email : '');
-    setInviteRole(prefill ? prefill.role : 'user');
-    setInviteUnitKerja(prefill ? prefill.unitKerja || '' : '');
-    setInviteJabatan(prefill ? prefill.jabatan || '' : '');
-    setInviteError('');
-    setInviteModalOpen(true);
-  };
-
-  const handleSaveInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setInviteError('');
-    const normalized = inviteEmail.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
-      setInviteError('Masukkan alamat email Google yang valid.');
-      return;
-    }
-
-    const existingRegistered = users.find(
-      (u) => u.email.toLowerCase() === normalized
-    );
-    if (existingRegistered) {
-      setInviteError(
-        'Email ini sudah terdaftar pada daftar pengguna aktif. Gunakan tombol Edit pada baris pengguna terkait untuk mengubah perannya.'
-      );
-      return;
-    }
-
-    setSavingInvite(true);
     try {
-      await upsertInviteByAdmin(
-        {
-          email: normalized,
-          role: inviteRole,
-          unitKerja: inviteUnitKerja,
-          jabatan: inviteJabatan,
-        },
-        { uid: currentUser.uid, email: currentUser.email }
-      );
+      await updateUserByAdmin(u.uid, {
+        displayName: u.displayName,
+        role: u.role,
+        status: nextStatus,
+        unitKerja: u.unitKerja || '',
+        jabatan: u.jabatan || '',
+      });
       onShowToast(
-        `Pra-registrasi ${normalized} (${inviteRole === 'admin' ? 'Admin' : 'User'}) tersimpan.`
+        `Akun ${u.displayName} ${nextStatus === 'active' ? 'diaktifkan' : 'dinonaktifkan'}.`
       );
-      setInviteModalOpen(false);
       await loadData();
     } catch (err) {
-      setInviteError(
-        err instanceof Error ? err.message : 'Gagal menyimpan undangan user.'
-      );
-    } finally {
-      setSavingInvite(false);
+      onShowToast(err instanceof Error ? err.message : 'Gagal mengubah status pengguna.');
     }
   };
 
@@ -285,15 +292,12 @@ export function UserManagementView({
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      if (deleteTarget.kind === 'user') {
-        await deleteUserByAdmin(deleteTarget.item.uid);
-        onShowToast(`Profil ${deleteTarget.item.displayName} dihapus.`);
-      } else {
-        await deleteInviteByAdmin(deleteTarget.item.id);
-        onShowToast(`Undangan ${deleteTarget.item.email} dibatalkan.`);
-      }
+      await deleteUserByAdmin(deleteTarget.uid);
+      onShowToast(`Akun ${deleteTarget.displayName} (@${deleteTarget.username}) dihapus.`);
       setDeleteTarget(null);
       await loadData();
+    } catch (err) {
+      onShowToast(err instanceof Error ? err.message : 'Gagal menghapus pengguna.');
     } finally {
       setDeleting(false);
     }
@@ -309,7 +313,7 @@ export function UserManagementView({
               Manajemen User (Admin &amp; User)
             </h1>
             <p className="mt-0.5 text-xs text-slate-600">
-              Atur hak akses peran Admin dan User (Operator), status keaktifan akun, serta pra-registrasi email Google sebelum pengguna masuk pertama kali.
+              Buat dan kelola akun login menggunakan username dan password untuk peran Admin maupun User (Operator), serta atur reset password dan status keaktifan akun.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -324,11 +328,11 @@ export function UserManagementView({
             </button>
             <button
               type="button"
-              onClick={() => openNewInviteModal()}
+              onClick={openCreateModal}
               className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 whitespace-nowrap"
             >
-              <MailPlus className="h-3.5 w-3.5" />
-              Tambah / Undang User
+              <UserPlus className="h-3.5 w-3.5" />
+              Tambah User Baru
             </button>
           </div>
         </div>
@@ -354,9 +358,9 @@ export function UserManagementView({
             </div>
           </div>
           <div className="px-4 py-2.5">
-            <div className="text-[11px] font-medium text-slate-500">Pra-Registrasi Tertunda</div>
-            <div className="mt-0.5 font-mono-num text-lg font-bold text-amber-700">
-              {stats.pendingInvites}
+            <div className="text-[11px] font-medium text-slate-500">Akun Aktif</div>
+            <div className="mt-0.5 font-mono-num text-lg font-bold text-emerald-700">
+              {stats.activeCount}
             </div>
           </div>
         </div>
@@ -370,7 +374,7 @@ export function UserManagementView({
             <span>Hak Akses Admin</span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Mengelola seluruh 14 modul laporan IKK, pengaturan Kop &amp; Tanda Tangan, ekspor CSV/PDF, serta mengelola akun Admin dan User.
+            Mengelola seluruh 14 modul laporan IKK, pengaturan Kop &amp; Tanda Tangan, ekspor CSV/PDF, serta menambah, mengedit, mereset password, dan menonaktifkan akun Admin atau User.
           </p>
         </div>
         <div className="rounded-lg border border-sky-200 bg-white p-4">
@@ -384,6 +388,12 @@ export function UserManagementView({
         </div>
       </div>
 
+      {loadError && (
+        <div className="rounded border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+          {loadError}
+        </div>
+      )}
+
       {/* Registered Users Table */}
       <div className="rounded-lg border border-sky-200 bg-white">
         <div className="flex flex-col gap-3 border-b border-sky-200 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -393,7 +403,7 @@ export function UserManagementView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari nama, email, unit kerja, jabatan..."
+              placeholder="Cari nama, username, unit kerja, jabatan..."
               className="w-full rounded border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
             />
           </div>
@@ -440,7 +450,7 @@ export function UserManagementView({
                     <tr key={row} className="animate-pulse">
                       <td className="px-4 py-3">
                         <div className="h-3.5 w-32 rounded bg-slate-200" />
-                        <div className="mt-1 h-2.5 w-44 rounded bg-sky-100/60" />
+                        <div className="mt-1 h-2.5 w-24 rounded bg-sky-100/60" />
                       </td>
                       <td className="px-4 py-3">
                         <div className="h-3 w-28 rounded bg-sky-100/60" />
@@ -473,44 +483,42 @@ export function UserManagementView({
               {!loading &&
                 filteredUsers.map((u) => {
                   const isSelf = u.uid === currentUser.uid;
-                  const isRootAdmin =
-                    u.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL;
-                  const locked = isSelf || isRootAdmin;
+                  const locked = isSelf || u.isRootAdmin;
 
                   return (
                     <tr key={u.uid} className="hover:bg-sky-50/80">
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2.5">
-                          {u.photoURL ? (
-                            <img
-                              src={u.photoURL}
-                              alt=""
-                              referrerPolicy="no-referrer"
-                              className="h-7 w-7 rounded border border-sky-200 object-cover shrink-0"
-                            />
-                          ) : (
-                            <div className="flex h-7 w-7 items-center justify-center rounded border border-sky-200 bg-sky-100/60 text-[11px] font-bold text-slate-600 shrink-0">
-                              {u.displayName.charAt(0).toUpperCase()}
-                            </div>
-                          )}
+                          <div className="flex h-7 w-7 items-center justify-center rounded border border-sky-200 bg-sky-100/80 text-[11px] font-bold text-sky-900 shrink-0">
+                            {u.displayName.charAt(0).toUpperCase()}
+                          </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 font-semibold text-slate-900">
                               <span className="truncate">{u.displayName}</span>
                               {isSelf && (
-                                <span className="rounded border border-slate-300 bg-sky-100/60 px-1 py-0 text-[10px] font-medium text-slate-600">
+                                <span className="rounded border border-sky-300 bg-sky-50 px-1 py-0 text-[10px] font-medium text-sky-800">
                                   Anda
                                 </span>
                               )}
+                              {u.isRootAdmin && (
+                                <span className="rounded border border-slate-300 bg-slate-100 px-1 py-0 text-[10px] font-medium text-slate-700">
+                                  Utama
+                                </span>
+                              )}
                             </div>
-                            <div className="truncate text-[11px] text-slate-500">
-                              {u.email}
+                            <div className="truncate font-mono-num text-[11px] text-slate-500">
+                              @{u.username}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-2.5">
                         <div className="text-slate-800">
-                          {u.unitKerja ? u.unitKerja : <span className="text-slate-400">Belum diatur</span>}
+                          {u.unitKerja ? (
+                            u.unitKerja
+                          ) : (
+                            <span className="text-slate-400">Belum diatur</span>
+                          )}
                         </div>
                         {u.jabatan && (
                           <div className="text-[11px] text-slate-500">{u.jabatan}</div>
@@ -551,7 +559,7 @@ export function UserManagementView({
                           <button
                             type="button"
                             onClick={() => openEditModal(u)}
-                            title="Edit Profil & Hak Akses"
+                            title="Edit Profil, Hak Akses & Reset Password"
                             className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-sky-50 whitespace-nowrap"
                           >
                             <Edit2 className="h-3 w-3" />
@@ -603,8 +611,8 @@ export function UserManagementView({
 
                               <button
                                 type="button"
-                                onClick={() => setDeleteTarget({ kind: 'user', item: u })}
-                                title="Hapus Data Pengguna"
+                                onClick={() => setDeleteTarget(u)}
+                                title="Hapus Akun Pengguna"
                                 className="inline-flex items-center rounded border border-red-200 bg-white p-1.5 text-red-700 hover:bg-red-50"
                               >
                                 <Trash2 className="h-3 w-3" />
@@ -621,96 +629,157 @@ export function UserManagementView({
         </div>
       </div>
 
-      {/* Pre-registered Invites Table */}
-      <div className="rounded-lg border border-sky-200 bg-white">
-        <div className="flex flex-col gap-2 border-b border-sky-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-xs font-bold text-slate-900">
-              Daftar Pra-Registrasi / Undangan Email
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Pengguna yang didaftarkan di sini akan otomatis menerima peran dan unit kerja tersebut saat pertama kali masuk dengan Google.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => openNewInviteModal()}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-sky-50 self-start sm:self-auto whitespace-nowrap"
-          >
-            <MailPlus className="h-3.5 w-3.5" />
-            Daftarkan Email Baru
-          </button>
-        </div>
+      {/* CREATE NEW USER MODAL */}
+      {createModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-lg border border-sky-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
+              <h3 className="text-sm font-bold text-slate-900">
+                Tambah Akun User Baru
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCreateModalOpen(false)}
+                className="rounded p-1 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-sky-200 bg-sky-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-                <th className="px-4 py-2">Alamat Email Google</th>
-                <th className="px-4 py-2">Peran Awal</th>
-                <th className="px-4 py-2">Unit Kerja / Jabatan</th>
-                <th className="px-4 py-2">Didaftarkan Oleh</th>
-                <th className="px-4 py-2 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sky-200">
-              {pendingInvites.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
-                    Belum ada undangan email yang menunggu login pertama.
-                  </td>
-                </tr>
-              ) : (
-                pendingInvites.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-sky-50/80">
-                    <td className="px-4 py-2.5 font-medium text-slate-900">
-                      {inv.email}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <span
-                        className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-semibold ${
-                          inv.role === 'admin'
-                            ? 'border-sky-600 bg-sky-50 text-sky-900'
-                            : 'border-slate-300 bg-white text-slate-700'
-                        }`}
-                      >
-                        {inv.role === 'admin' ? 'Admin' : 'User'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-slate-700">
-                      {inv.unitKerja || <span className="text-slate-400">—</span>}
-                      {inv.jabatan ? ` · ${inv.jabatan}` : ''}
-                    </td>
-                    <td className="px-4 py-2.5 text-[11px] text-slate-500">
-                      {inv.invitedByEmail}
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openNewInviteModal(inv)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-sky-50"
-                        >
-                          <Edit2 className="h-3 w-3" />
-                          Ubah
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget({ kind: 'invite', item: inv })}
-                          className="inline-flex items-center gap-1 rounded border border-red-200 bg-white px-2 py-1 text-[11px] font-medium text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                          Hapus
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+            <form onSubmit={handleCreateUser} className="space-y-3.5 p-5">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Username Login
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={64}
+                  value={createUsername}
+                  onChange={(e) => setCreateUsername(e.target.value.toLowerCase())}
+                  placeholder="Contoh: puskesmas_ciruas"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Min. 3 karakter: huruf kecil, angka, titik (.), garis bawah (_), atau (-).
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Password Awal (min. 6 karakter)
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCreatePassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    maxLength={128}
+                    value={createPassword}
+                    onChange={(e) => setCreatePassword(e.target.value)}
+                    placeholder="Masukkan password awal"
+                    className="w-full rounded border border-slate-300 px-3 py-1.5 pr-9 text-xs focus:border-sky-500 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCreatePassword((v) => !v)}
+                    aria-label={showCreatePassword ? 'Sembunyikan password' : 'Lihat password'}
+                    className="absolute right-2.5 top-1.5 text-slate-400 hover:text-sky-700"
+                  >
+                    {showCreatePassword ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Nama Tampilan
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={120}
+                  value={createDisplayName}
+                  onChange={(e) => setCreateDisplayName(e.target.value)}
+                  placeholder="Contoh: Operator Puskesmas Ciruas"
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Tetapkan Peran (Role)
+                </label>
+                <select
+                  value={createRole}
+                  onChange={(e) => setCreateRole(e.target.value as UserRole)}
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                >
+                  <option value="user">User (Operator Pelaporan IKK)</option>
+                  <option value="admin">Admin (Pengelola Penuh &amp; Manajemen User)</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    Unit Kerja (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={createUnitKerja}
+                    onChange={(e) => setCreateUnitKerja(e.target.value)}
+                    placeholder="Puskesmas Anyer"
+                    className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    Jabatan (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={createJabatan}
+                    onChange={(e) => setCreateJabatan(e.target.value)}
+                    placeholder="Pengelola Data"
+                    className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {createError && (
+                <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {createError}
+                </div>
               )}
-            </tbody>
-          </table>
+
+              <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setCreateModalOpen(false)}
+                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingCreate}
+                  className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {savingCreate ? 'Menyimpan...' : 'Buat Akun'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* EDIT USER MODAL */}
       {editingUser && (
@@ -732,13 +801,13 @@ export function UserManagementView({
             <form onSubmit={handleSaveEdit} className="space-y-3.5 p-5">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Email Google
+                  Username
                 </label>
                 <input
                   type="text"
-                  value={editingUser.email}
+                  value={`@${editingUser.username}`}
                   disabled
-                  className="w-full rounded border border-sky-200 bg-sky-100/60 px-3 py-1.5 text-xs text-slate-600"
+                  className="w-full rounded border border-sky-200 bg-sky-100/60 px-3 py-1.5 font-mono-num text-xs text-slate-600"
                 />
               </div>
 
@@ -765,8 +834,7 @@ export function UserManagementView({
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value as UserRole)}
                     disabled={
-                      editingUser.uid === currentUser.uid ||
-                      editingUser.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL
+                      editingUser.uid === currentUser.uid || editingUser.isRootAdmin
                     }
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none disabled:bg-sky-100/60 disabled:text-slate-500"
                   >
@@ -783,8 +851,7 @@ export function UserManagementView({
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as UserStatus)}
                     disabled={
-                      editingUser.uid === currentUser.uid ||
-                      editingUser.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL
+                      editingUser.uid === currentUser.uid || editingUser.isRootAdmin
                     }
                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none disabled:bg-sky-100/60 disabled:text-slate-500"
                   >
@@ -794,33 +861,66 @@ export function UserManagementView({
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Unit Kerja / Fasyankes
-                </label>
-                <input
-                  type="text"
-                  maxLength={120}
-                  value={editUnitKerja}
-                  onChange={(e) => setEditUnitKerja(e.target.value)}
-                  placeholder="Contoh: Puskesmas Ciruas / Bidang P2P Dinkes"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    Unit Kerja / Fasyankes
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={editUnitKerja}
+                    onChange={(e) => setEditUnitKerja(e.target.value)}
+                    placeholder="Contoh: Puskesmas Ciruas"
+                    className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    Jabatan
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={editJabatan}
+                    onChange={(e) => setEditJabatan(e.target.value)}
+                    placeholder="Contoh: Pengelola Program"
+                    className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Jabatan
-                </label>
-                <input
-                  type="text"
-                  maxLength={120}
-                  value={editJabatan}
-                  onChange={(e) => setEditJabatan(e.target.value)}
-                  placeholder="Contoh: Pengelola Program IKK"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                />
-              </div>
+              {!editingUser.isEnvManaged && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    Reset Password Baru (Opsional)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showEditPassword ? 'text' : 'password'}
+                      minLength={6}
+                      maxLength={128}
+                      value={editNewPassword}
+                      onChange={(e) => setEditNewPassword(e.target.value)}
+                      placeholder="Kosongkan jika tidak ingin mengganti password"
+                      className="w-full rounded border border-slate-300 px-3 py-1.5 pr-9 text-xs focus:border-sky-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowEditPassword((v) => !v)}
+                      aria-label={showEditPassword ? 'Sembunyikan password' : 'Lihat password'}
+                      className="absolute right-2.5 top-1.5 text-slate-400 hover:text-sky-700"
+                    >
+                      {showEditPassword ? (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {editError && (
                 <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -850,139 +950,22 @@ export function UserManagementView({
         </div>
       )}
 
-      {/* INVITE / PRE-REGISTER USER MODAL */}
-      {inviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-lg border border-sky-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
-              <h3 className="text-sm font-bold text-slate-900">
-                Tambah / Pra-Registrasi User
-              </h3>
-              <button
-                type="button"
-                onClick={() => setInviteModalOpen(false)}
-                className="rounded p-1 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveInvite} className="space-y-3.5 p-5">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Alamat Email Google
-                </label>
-                <input
-                  type="email"
-                  required
-                  maxLength={254}
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="nama.petugas@gmail.com"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Tetapkan Peran (Role)
-                </label>
-                <select
-                  value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value as UserRole)}
-                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                >
-                  <option value="user">User (Operator Pelaporan IKK)</option>
-                  <option value="admin">Admin (Pengelola Penuh &amp; Manajemen User)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Unit Kerja / Fasyankes (Opsional)
-                </label>
-                <input
-                  type="text"
-                  maxLength={120}
-                  value={inviteUnitKerja}
-                  onChange={(e) => setInviteUnitKerja(e.target.value)}
-                  placeholder="Contoh: Puskesmas Anyer"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Jabatan (Opsional)
-                </label>
-                <input
-                  type="text"
-                  maxLength={120}
-                  value={inviteJabatan}
-                  onChange={(e) => setInviteJabatan(e.target.value)}
-                  placeholder="Contoh: Admin Data Puskesmas"
-                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                />
-              </div>
-
-              {inviteError && (
-                <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                  {inviteError}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setInviteModalOpen(false)}
-                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingInvite}
-                  className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  {savingInvite ? 'Menyimpan...' : 'Simpan Undangan'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* DELETE CONFIRMATION MODAL */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="w-full max-w-sm rounded-lg border border-sky-200 bg-white shadow-xl">
             <div className="border-b border-sky-200 px-5 py-3.5">
               <h3 className="text-sm font-bold text-slate-900">
-                {deleteTarget.kind === 'user'
-                  ? 'Hapus Profil Pengguna?'
-                  : 'Hapus Undangan Email?'}
+                Hapus Akun Pengguna?
               </h3>
             </div>
             <div className="p-5 text-xs leading-relaxed text-slate-600">
-              {deleteTarget.kind === 'user' ? (
-                <>
-                  Data profil{' '}
-                  <strong className="text-slate-900">
-                    {deleteTarget.item.displayName}
-                  </strong>{' '}
-                  ({deleteTarget.item.email}) akan dihapus dari daftar pengguna. Jika Anda ingin memblokir akses masuknya secara permanen, gunakan opsi{' '}
-                  <strong>Nonaktifkan</strong>.
-                </>
-              ) : (
-                <>
-                  Pra-registrasi untuk{' '}
-                  <strong className="text-slate-900">
-                    {deleteTarget.item.email}
-                  </strong>{' '}
-                  akan dibatalkan.
-                </>
-              )}
+              Akun{' '}
+              <strong className="text-slate-900">
+                {deleteTarget.displayName}
+              </strong>{' '}
+              (@{deleteTarget.username}) akan dihapus permanen. Jika hanya ingin memblokir sementara tanpa menghapus riwayat akun, gunakan opsi{' '}
+              <strong>Nonaktifkan</strong>.
             </div>
             <div className="flex justify-end gap-2 border-t border-sky-100 px-5 py-3">
               <button

@@ -1,16 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { type User } from 'firebase/auth';
-import { FileSpreadsheet, LogOut, Plus, Printer, ShieldAlert, X } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  FileSpreadsheet,
+  KeyRound,
+  LogOut,
+  Plus,
+  Printer,
+  X,
+} from 'lucide-react';
 import { LoginView } from './components/LoginView';
-import { SerangCrestSvg } from './components/SerangCrestSvg';
 import { UserManagementView } from './components/UserManagementView';
 import {
   type AppUserProfile,
+  changeOwnPassword,
+  fetchCurrentUser,
+  hasSessionToken,
   logoutFromApp,
-  subscribeAuthState,
-  subscribeOwnUserProfile,
-  syncUserProfile,
-} from './firebase';
+} from './authApi';
 import { DataManagerView } from './components/DataManagerView';
 import { DmDataManagerView } from './components/DmDataManagerView';
 import { DmReportSheet } from './components/DmReportSheet';
@@ -709,6 +716,13 @@ function AuthenticatedWorkspace({
   const [newYearInput, setNewYearInput] = useState<number>(2026);
   const [cloneStructure, setCloneStructure] = useState<boolean>(true);
   const [toastMsg, setToastMsg] = useState<string>('');
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [currentPw, setCurrentPw] = useState('');
+  const [nextPw, setNextPw] = useState('');
+  const [confirmNextPw, setConfirmNextPw] = useState('');
+  const [showOwnPw, setShowOwnPw] = useState(false);
+  const [savingPw, setSavingPw] = useState(false);
+  const [pwError, setPwError] = useState('');
 
   useEffect(() => {
     if (!isAdmin && activeTab === 'manajemen_user') {
@@ -2287,10 +2301,10 @@ function AuthenticatedWorkspace({
                       {userProfile.displayName}
                     </div>
                     <div
-                      className="max-w-[150px] truncate text-[10px] text-slate-600"
-                      title={userProfile.email}
+                      className="max-w-[150px] truncate font-mono-num text-[10px] text-slate-600"
+                      title={`@${userProfile.username}`}
                     >
-                      {userProfile.email}
+                      @{userProfile.username}
                     </div>
                   </div>
                   <span
@@ -2303,10 +2317,28 @@ function AuthenticatedWorkspace({
                     {isAdmin ? 'Admin' : 'User'}
                   </span>
                 </div>
+                {!userProfile.isEnvManaged && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentPw('');
+                      setNextPw('');
+                      setConfirmNextPw('');
+                      setShowOwnPw(false);
+                      setPwError('');
+                      setPasswordModalOpen(true);
+                    }}
+                    title="Ubah Password Akun"
+                    className="inline-flex items-center gap-1 rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50 hover:text-slate-900 whitespace-nowrap"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Password</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => void onLogout()}
-                  title={`Keluar (${userProfile.email})`}
+                  title={`Keluar (@${userProfile.username})`}
                   className="inline-flex items-center gap-1.5 rounded border border-sky-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50 hover:text-slate-900 whitespace-nowrap"
                 >
                   <LogOut className="h-3.5 w-3.5" />
@@ -3648,136 +3680,184 @@ function AuthenticatedWorkspace({
           </div>
         </div>
       )}
+      {/* CHANGE OWN PASSWORD MODAL */}
+      {passwordModalOpen && (
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-sm rounded-lg border border-sky-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-sky-200 px-5 py-3.5">
+              <h3 className="text-sm font-bold text-slate-900">
+                Ubah Password (@{userProfile.username})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPasswordModalOpen(false)}
+                className="rounded p-1 text-slate-400 hover:bg-sky-100/60 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setPwError('');
+                if (nextPw.length < 6) {
+                  setPwError('Password baru minimal 6 karakter.');
+                  return;
+                }
+                if (nextPw !== confirmNextPw) {
+                  setPwError('Konfirmasi password baru tidak cocok.');
+                  return;
+                }
+                setSavingPw(true);
+                try {
+                  await changeOwnPassword(currentPw, nextPw);
+                  setPasswordModalOpen(false);
+                  showToast('Password akun Anda berhasil diperbarui.');
+                } catch (err) {
+                  setPwError(
+                    err instanceof Error ? err.message : 'Gagal memperbarui password.'
+                  );
+                } finally {
+                  setSavingPw(false);
+                }
+              }}
+              className="space-y-3.5 p-5"
+            >
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Password Saat Ini
+                </label>
+                <div className="relative">
+                  <input
+                    type={showOwnPw ? 'text' : 'password'}
+                    required
+                    value={currentPw}
+                    onChange={(e) => setCurrentPw(e.target.value)}
+                    className="w-full rounded border border-slate-300 px-3 py-1.5 pr-9 text-xs focus:border-sky-500 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowOwnPw((v) => !v)}
+                    aria-label={showOwnPw ? 'Sembunyikan password' : 'Lihat password'}
+                    className="absolute right-2.5 top-1.5 text-slate-400 hover:text-sky-700"
+                  >
+                    {showOwnPw ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Password Baru (min. 6 karakter)
+                </label>
+                <input
+                  type={showOwnPw ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  maxLength={128}
+                  value={nextPw}
+                  onChange={(e) => setNextPw(e.target.value)}
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Konfirmasi Password Baru
+                </label>
+                <input
+                  type={showOwnPw ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  maxLength={128}
+                  value={confirmNextPw}
+                  onChange={(e) => setConfirmNextPw(e.target.value)}
+                  className="w-full rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+              {pwError && (
+                <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {pwError}
+                </div>
+              )}
+              <div className="flex justify-end gap-2 border-t border-sky-100 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setPasswordModalOpen(false)}
+                  className="rounded border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-sky-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingPw}
+                  className="rounded bg-sky-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-60"
+                >
+                  {savingPw ? 'Menyimpan...' : 'Simpan Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [userProfile, setUserProfile] = useState<AppUserProfile | null>(null);
-  const [profileReady, setProfileReady] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = subscribeAuthState((nextUser) => {
-      setUser(nextUser);
-      setAuthReady(true);
-      if (!nextUser) {
-        setUserProfile(null);
-        setProfileReady(true);
-      } else {
-        setProfileReady(false);
-      }
-    });
-    return unsubscribe;
-  }, []);
-
-  useEffect(() => {
-    if (!authReady || !user) return;
     let active = true;
-    let unsubscribeProfile: (() => void) | undefined;
-
-    const initProfile = async () => {
-      try {
-        const synced = await syncUserProfile(user);
-        if (!active) return;
-        if (synced) {
-          setUserProfile(synced);
-        }
-        unsubscribeProfile = subscribeOwnUserProfile(user.uid, (liveProfile) => {
-          if (!active) return;
-          if (liveProfile) {
-            setUserProfile(liveProfile);
-          }
-          setProfileReady(true);
-        });
-      } catch (err) {
-        console.error('Gagal memuat profil pengguna:', err);
+    const verifyInitialSession = async () => {
+      if (!hasSessionToken()) {
         if (active) {
-          setProfileReady(true);
+          setUserProfile(null);
+          setAuthReady(true);
         }
+        return;
+      }
+      const profile = await fetchCurrentUser();
+      if (active) {
+        setUserProfile(profile);
+        setAuthReady(true);
       }
     };
-
-    void initProfile();
-
+    void verifyInitialSession();
     return () => {
       active = false;
-      if (unsubscribeProfile) unsubscribeProfile();
     };
-  }, [authReady, user]);
+  }, []);
 
-  if (!authReady || (user && !profileReady)) {
+  const handleLogout = async () => {
+    await logoutFromApp();
+    setUserProfile(null);
+  };
+
+  if (!authReady) {
     return (
       <div className="min-h-screen bg-sky-100/60 flex items-center justify-center p-4">
         <div className="w-full max-w-sm rounded-lg border border-sky-200 bg-white p-6 text-center">
           <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200 border-t-sky-600" />
           <p className="mt-3 text-xs font-medium text-slate-600">
-            Memeriksa sesi &amp; hak akses pengguna...
+            Memeriksa sesi login aplikasi...
           </p>
         </div>
       </div>
     );
   }
 
-  if (!user) {
-    return <LoginView />;
+  if (!userProfile) {
+    return <LoginView onLoginSuccess={(profile) => setUserProfile(profile)} />;
   }
-
-  if (userProfile && userProfile.status === 'inactive') {
-    return (
-      <div className="min-h-screen bg-sky-100/60 flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-lg border border-sky-200 bg-white p-6">
-          <div className="flex items-center gap-3 border-b border-sky-200 pb-4">
-            <SerangCrestSvg className="h-11 w-9 shrink-0" />
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                Dinas Kesehatan Kabupaten Serang
-              </p>
-              <h1 className="text-sm font-bold text-slate-900">SIP-IKK</h1>
-            </div>
-          </div>
-          <div className="mt-4 flex items-start gap-3">
-            <div className="rounded border border-red-200 bg-red-50 p-2 text-red-700 shrink-0">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                Akses Akun Dinonaktifkan
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Akun <strong className="text-slate-900">{userProfile.email}</strong> saat ini berstatus nonaktif. Silakan hubungi Administrator SIP-IKK untuk mengaktifkan kembali hak akses Anda.
-              </p>
-            </div>
-          </div>
-          <div className="mt-5 flex justify-end border-t border-sky-100 pt-4">
-            <button
-              type="button"
-              onClick={() => void logoutFromApp()}
-              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-sky-50"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Keluar
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const effectiveProfile: AppUserProfile = userProfile || {
-    uid: user.uid,
-    displayName: user.displayName || 'Operator',
-    email: user.email || '',
-    photoURL: user.photoURL || undefined,
-    role: 'user',
-    status: 'active',
-  };
 
   return (
     <AuthenticatedWorkspace
-      userProfile={effectiveProfile}
-      onLogout={logoutFromApp}
+      userProfile={userProfile}
+      onLogout={handleLogout}
     />
   );
 }

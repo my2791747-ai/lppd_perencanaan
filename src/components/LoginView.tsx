@@ -1,46 +1,140 @@
-import { useState } from 'react';
-import { AlertCircle, Lock, LogIn } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  LogIn,
+  ShieldCheck,
+  User as UserIcon,
+} from 'lucide-react';
 import { SerangCrestSvg } from './SerangCrestSvg';
-import { loginWithGoogle } from '../firebase';
+import {
+  type AppUserProfile,
+  getAuthStatus,
+  loginWithCredentials,
+  setupInitialAdmin,
+} from '../authApi';
 
 const LOGIN_BANNER_SRC = '/src/assets/images/login_dinkes_banner_1796744210309.jpg';
 const SERANG_LOGO_SRC = '/assets/aistudio/logo_kab_serang_b40440ba.png';
 
-function formatAuthErrorMessage(err: unknown): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: unknown }).code)
-      : '';
-
-  switch (code) {
-    case 'auth/popup-closed-by-user':
-      return 'Jendela login Google ditutup sebelum proses selesai. Silakan coba lagi.';
-    case 'auth/popup-blocked':
-      return 'Browser memblokir jendela login pop-up. Izinkan pop-up untuk situs ini lalu coba kembali.';
-    case 'auth/cancelled-popup-request':
-      return 'Permintaan login sebelumnya dibatalkan. Silakan klik tombol masuk kembali.';
-    case 'auth/network-request-failed':
-      return 'Koneksi jaringan bermasalah. Periksa sambungan internet Anda dan ulangi.';
-    case 'auth/unauthorized-domain':
-      return 'Domain aplikasi belum diizinkan pada konfigurasi Firebase Authentication.';
-    default:
-      return 'Gagal masuk dengan akun Google. Silakan coba beberapa saat lagi.';
-  }
+interface LoginViewProps {
+  onLoginSuccess: (user: AppUserProfile) => void;
 }
 
-export function LoginView() {
+export function LoginView({ onLoginSuccess }: LoginViewProps) {
+  const [checkingStatus, setCheckingStatus] = useState(true);
+  const [needsSetup, setNeedsSetup] = useState(false);
+
+  // Login form state
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  // First-run admin setup state
+  const [setupUsername, setSetupUsername] = useState('admin');
+  const [setupDisplayName, setSetupDisplayName] = useState('Administrator SIP-IKK');
+  const [setupPassword, setSetupPassword] = useState('');
+  const [setupConfirmPassword, setSetupConfirmPassword] = useState('');
+  const [showSetupPassword, setShowSetupPassword] = useState(false);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [imageError, setImageError] = useState(false);
   const [logoError, setLogoError] = useState(false);
 
-  const handleGoogleLogin = async () => {
+  useEffect(() => {
+    let active = true;
+    const loadStatus = async () => {
+      try {
+        const status = await getAuthStatus();
+        if (active) {
+          setNeedsSetup(status.needsSetup);
+        }
+      } catch {
+        if (active) {
+          setNeedsSetup(false);
+        }
+      } finally {
+        if (active) {
+          setCheckingStatus(false);
+        }
+      }
+    };
+    void loadStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setErrorMsg('');
+
+    const cleanUsername = username.trim().toLowerCase();
+    if (!cleanUsername || !password) {
+      setErrorMsg('Masukkan username dan password Anda.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      await loginWithGoogle();
+      const profile = await loginWithCredentials(cleanUsername, password);
+      onLoginSuccess(profile);
     } catch (err) {
-      setErrorMsg(formatAuthErrorMessage(err));
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Gagal masuk ke aplikasi. Periksa username dan password Anda.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSetupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+
+    const cleanUsername = setupUsername.trim().toLowerCase();
+    const cleanDisplay = setupDisplayName.trim();
+
+    if (!/^[a-z0-9._-]{3,64}$/.test(cleanUsername)) {
+      setErrorMsg(
+        'Username minimal 3 karakter dan hanya boleh huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-).'
+      );
+      return;
+    }
+    if (!cleanDisplay) {
+      setErrorMsg('Nama tampilan tidak boleh kosong.');
+      return;
+    }
+    if (setupPassword.length < 6) {
+      setErrorMsg('Password minimal 6 karakter.');
+      return;
+    }
+    if (setupPassword !== setupConfirmPassword) {
+      setErrorMsg('Konfirmasi password tidak cocok.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const profile = await setupInitialAdmin({
+        username: cleanUsername,
+        displayName: cleanDisplay,
+        password: setupPassword,
+      });
+      onLoginSuccess(profile);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Gagal membuat akun Administrator.';
+      setErrorMsg(message);
+      if (message.toLowerCase().includes('sudah terdaftar')) {
+        setNeedsSetup(false);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -102,55 +196,222 @@ export function LoginView() {
       <div className="flex flex-col justify-between min-h-0 bg-gradient-to-b from-sky-50/70 via-white to-sky-50 px-5 py-5 sm:px-8 md:col-span-6 lg:col-span-5 md:h-full md:overflow-y-auto md:px-8 md:py-6 lg:px-12 lg:py-8">
         <div className="my-auto w-full max-w-md mx-auto py-2">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-700">
-            <Lock className="h-3.5 w-3.5" />
-            <span>Akses Terautentikasi</span>
+            {needsSetup ? (
+              <ShieldCheck className="h-3.5 w-3.5" />
+            ) : (
+              <Lock className="h-3.5 w-3.5" />
+            )}
+            <span>{needsSetup ? 'Pengaturan Awal Administrator' : 'Akses Terautentikasi'}</span>
           </div>
 
-          <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            Masuk ke Aplikasi
+          <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            {needsSetup ? 'Buat Akun Admin Pertama' : 'Masuk ke Aplikasi'}
           </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
-            Silakan masuk menggunakan akun Google Anda untuk mengakses pengisian data fasyankes, ringkasan capaian, dan cetak laporan resmi IKK.
+          <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
+            {needsSetup
+              ? 'Belum ada akun Administrator terdaftar. Tetapkan username dan password Admin utama untuk mulai mengelola SIP-IKK.'
+              : 'Silakan masuk menggunakan username dan password Anda untuk mengakses pengisian data fasyankes, ringkasan capaian, dan cetak laporan resmi IKK.'}
           </p>
 
           {errorMsg && (
             <div
               role="alert"
-              className="mt-4 flex items-start gap-2 rounded border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+              className="mt-3.5 flex items-start gap-2 rounded border border-red-200 bg-red-50 p-3 text-xs text-red-800"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          <div className="mt-5">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2.5 rounded border border-sky-300 bg-sky-100/70 px-4 py-2.5 text-sm font-semibold text-sky-950 transition-colors hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                />
-              </svg>
-              <span>{isSubmitting ? 'Memproses Masuk...' : 'Masuk dengan Google'}</span>
-            </button>
-          </div>
+          {checkingStatus ? (
+            <div className="mt-5 flex items-center gap-2.5 rounded border border-sky-200 bg-sky-50/70 px-4 py-3 text-xs text-slate-600">
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-sky-200 border-t-sky-600 shrink-0" />
+              <span>Memeriksa status akun sistem...</span>
+            </div>
+          ) : needsSetup ? (
+            <form onSubmit={handleSetupSubmit} className="mt-4 space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="setup-username"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Username Admin
+                  </label>
+                  <div className="relative">
+                    <UserIcon className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-sky-600" />
+                    <input
+                      id="setup-username"
+                      type="text"
+                      required
+                      autoComplete="username"
+                      maxLength={64}
+                      value={setupUsername}
+                      onChange={(e) => setSetupUsername(e.target.value.toLowerCase())}
+                      placeholder="admin"
+                      className="w-full rounded border border-sky-300 bg-white py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label
+                    htmlFor="setup-display-name"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Nama Tampilan
+                  </label>
+                  <input
+                    id="setup-display-name"
+                    type="text"
+                    required
+                    maxLength={120}
+                    value={setupDisplayName}
+                    onChange={(e) => setSetupDisplayName(e.target.value)}
+                    placeholder="Administrator SIP-IKK"
+                    className="w-full rounded border border-sky-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="setup-password"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Password Admin (min. 6 karakter)
+                </label>
+                <div className="relative">
+                  <KeyRound className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-sky-600" />
+                  <input
+                    id="setup-password"
+                    type={showSetupPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    value={setupPassword}
+                    onChange={(e) => setSetupPassword(e.target.value)}
+                    placeholder="Buat password yang kuat"
+                    className="w-full rounded border border-sky-300 bg-white py-2 pl-8 pr-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowSetupPassword((v) => !v)}
+                    aria-label={showSetupPassword ? 'Sembunyikan password' : 'Lihat password'}
+                    className="absolute right-2.5 top-2 text-slate-400 hover:text-sky-700"
+                  >
+                    {showSetupPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="setup-confirm-password"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Konfirmasi Password
+                </label>
+                <div className="relative">
+                  <KeyRound className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-sky-600" />
+                  <input
+                    id="setup-confirm-password"
+                    type={showSetupPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    value={setupConfirmPassword}
+                    onChange={(e) => setSetupConfirmPassword(e.target.value)}
+                    placeholder="Ulangi password"
+                    className="w-full rounded border border-sky-300 bg-white py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex w-full items-center justify-center gap-2 rounded bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>{isSubmitting ? 'Menyimpan Akun...' : 'Simpan & Masuk sebagai Admin'}</span>
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleLoginSubmit} className="mt-4 space-y-3.5">
+              <div>
+                <label
+                  htmlFor="login-username"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Username
+                </label>
+                <div className="relative">
+                  <UserIcon className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-sky-600" />
+                  <input
+                    id="login-username"
+                    type="text"
+                    required
+                    autoComplete="username"
+                    maxLength={64}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Masukkan username"
+                    className="w-full rounded border border-sky-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <KeyRound className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-sky-600" />
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    maxLength={128}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Masukkan password"
+                    className="w-full rounded border border-sky-300 bg-white py-2 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-sky-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex w-full items-center justify-center gap-2 rounded bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <LogIn className="h-4 w-4 shrink-0" />
+                <span>{isSubmitting ? 'Memeriksa Akun...' : 'Masuk'}</span>
+              </button>
+            </form>
+          )}
         </div>
 
         <div className="w-full max-w-md mx-auto pt-3 shrink-0">
@@ -160,7 +421,7 @@ export function LoginView() {
               <span>Catatan Keamanan</span>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-slate-700">
-              Sesi login terhubung melalui autentikasi Google terverifikasi. Pastikan Anda keluar setelah selesai menggunakan perangkat bersama.
+              Gunakan username dan password resmi yang telah terdaftar. Pastikan Anda keluar setelah selesai menggunakan perangkat bersama.
             </p>
           </div>
           <p className="mt-2.5 text-center text-xs font-semibold text-sky-950">
